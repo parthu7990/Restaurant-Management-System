@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Cart - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.cart-hero { background: linear-gradient(135deg, var(--dark), #2D1B00); padding: 50px 0; text-align: center; }
+.cart-hero h1 { color: white; }
+.cart-container { max-width: 1100px; margin: 0 auto; padding: 50px 15px; }
+.cart-item-row { background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 3px 15px rgba(0,0,0,0.06); transition: all 0.3s; }
+.cart-item-row:hover { box-shadow: 0 5px 20px rgba(255,107,0,0.1); }
+.cart-item-img { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; }
+.qty-control { display: flex; align-items: center; gap: 10px; }
+.qty-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--saffron); background: white; color: var(--saffron); font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+.qty-btn:hover { background: var(--saffron); color: white; }
+.qty-num { font-size: 1rem; font-weight: 700; min-width: 24px; text-align: center; }
+.remove-btn { color: #dc3545; background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 5px; transition: transform 0.2s; }
+.remove-btn:hover { transform: scale(1.2); }
+.order-summary { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); position: sticky; top: 90px; }
+.order-summary h4 { border-bottom: 2px solid var(--cream); padding-bottom: 15px; margin-bottom: 20px; }
+.summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.summary-total { font-size: 1.3rem; font-weight: 800; color: var(--saffron); border-top: 2px solid var(--cream); padding-top: 15px; margin-top: 10px; }
+.empty-cart { text-align: center; padding: 80px 0; }
+{% endblock %}
+
+{% block content %}
+<div class="cart-hero">
+    <div class="container">
+        <h1>🛒 Your Cart</h1>
+        <p style="color:rgba(255,255,255,0.7)" class="mt-2">Review your items before checkout</p>
+    </div>
+</div>
+
+<div class="cart-container">
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h5 class="mb-4 fw-700">{{ cart_items|length }} item{{ cart_items|length|pluralize }} in your cart</h5>
+            {% for ci in cart_items %}
+            <div class="cart-item-row d-flex align-items-center gap-3 flex-wrap" id="cart-row-{{ ci.item.id }}">
+                <img src="{{ ci.item.get_image }}" alt="{{ ci.item.name }}" class="cart-item-img" onerror="this.src='https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=200'">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span style="width:10px;height:10px;border-radius:50%;background:{% if ci.item.is_veg %}var(--green){% else %}var(--maroon){% endif %};display:inline-block"></span>
+                        <p style="color:var(--saffron);font-size:0.8rem;font-weight:600;margin:0">{{ ci.item.get_category_display }}</p>
+                    </div>
+                    <h6 class="fw-700 mb-1">{{ ci.item.name }}</h6>
+                    <p style="color:#888;font-size:0.85rem;margin:0">₹{{ ci.item.price }} each</p>
+                </div>
+                <div class="qty-control">
+                    <button class="qty-btn" onclick="updateQty({{ ci.item.id }}, {{ ci.quantity }}, -1)">−</button>
+                    <span class="qty-num" id="qty-{{ ci.item.id }}">{{ ci.quantity }}</span>
+                    <button class="qty-btn" onclick="updateQty({{ ci.item.id }}, {{ ci.quantity }}, 1)">+</button>
+                </div>
+                <div class="text-end">
+                    <div style="font-size:1.1rem;font-weight:700;color:var(--saffron)" id="sub-{{ ci.item.id }}">₹{{ ci.subtotal }}</div>
+                    <button class="remove-btn mt-1" onclick="removeItem({{ ci.item.id }})"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="mt-4">
+                <a href="{% url 'menu' %}" style="color:var(--saffron);font-weight:600;text-decoration:none"><i class="fas fa-arrow-left me-2"></i>Continue Shopping</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="order-summary">
+                <h4>Order Summary</h4>
+                {% for ci in cart_items %}
+                <div class="summary-row">
+                    <span style="color:#555;font-size:0.9rem">{{ ci.item.name }} x{{ ci.quantity }}</span>
+                    <span style="font-weight:600">₹{{ ci.subtotal }}</span>
+                </div>
+                {% endfor %}
+                <div class="summary-row">
+                    <span style="color:#555">Delivery</span>
+                    <span style="color:var(--green);font-weight:600">FREE</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="totalDisplay">₹{{ total|floatformat:2 }}</span>
+                </div>
+                <a href="{% url 'checkout' %}" class="btn-saffron btn w-100 mt-3">
+                    <i class="fas fa-lock me-2"></i>Proceed to Checkout
+                </a>
+                <div class="text-center mt-3" style="font-size:0.8rem;color:#aaa">
+                    <i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>Secure checkout with Razorpay
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <div style="font-size:5rem;margin-bottom:20px">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted mt-2 mb-4">Looks like you haven't added anything yet!</p>
+        <a href="{% url 'menu' %}" class="btn-saffron btn btn-lg">Browse Menu</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateQty(itemId, currentQty, change) {
+    const newQty = currentQty + change;
+    if (newQty <= 0) { removeItem(itemId); return; }
+    fetch('{% url "update_cart" %}', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({item_id: itemId, quantity: newQty})
+    }).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); });
+}
+function removeItem(itemId) {
+    fetch('{% url "remove_from_cart" %}', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({item_id: itemId})
+    }).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); });
+}
+</script>
+{% endblock %}

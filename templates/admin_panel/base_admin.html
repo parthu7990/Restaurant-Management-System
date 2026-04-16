@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} — Gwalia Sweets</title>
+    {% load static %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0D0D14; --card: #161622; --sidebar: #12111D;
+            --border: rgba(255,255,255,0.07); --saffron: #FF6B00; --gold: #FFA500;
+            --success: #00C853; --info: #00B0FF; --danger: #FF1744; --warning: #FFD600;
+            --text: #E0E0E0; --muted: #666;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; transition: transform .3s; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+        .sidebar-brand h4 { font-size: 1rem; font-weight: 700; color: var(--gold); margin: 0; }
+        .sidebar-brand small { color: var(--muted); font-size: .7rem; }
+        .nav-section { padding: 14px 16px 4px; font-size: .65rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+        .sidebar a.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: rgba(255,255,255,.6); text-decoration: none; font-size: .82rem; font-weight: 500; border-left: 3px solid transparent; transition: all .2s; position: relative; }
+        .sidebar a.nav-item:hover { background: rgba(255,107,0,.08); color: var(--text); }
+        .sidebar a.nav-item.active { background: rgba(255,107,0,.13); color: var(--gold); border-left-color: var(--saffron); }
+        .sidebar a.nav-item i { width: 16px; text-align: center; font-size: .85rem; }
+        .nav-badge { margin-left: auto; background: var(--saffron); color: white; font-size: .65rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+        .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--saffron), var(--gold)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .8rem; flex-shrink: 0; }
+        .sidebar-footer-info { flex: 1; min-width: 0; }
+        .sidebar-footer-info strong { display: block; font-size: .78rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-footer-info small { color: var(--muted); font-size: .68rem; }
+
+        /* ── MAIN ── */
+        .main { margin-left: 250px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 13px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .page-title { font-size: 1rem; font-weight: 600; color: white; }
+        .breadcrumb-mini { font-size: .72rem; color: var(--muted); margin-top: 1px; }
+        .topbar-actions { display: flex; align-items: center; gap: 10px; }
+        .tb-btn { background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 8px; font-size: .78rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+        .tb-btn:hover { background: rgba(255,107,0,.15); border-color: var(--saffron); color: var(--gold); }
+        .tb-time { font-size: .75rem; color: var(--muted); }
+
+        .page-body { padding: 24px; flex: 1; }
+
+        /* ── CARDS ── */
+        .card-admin { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+        .card-admin-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .card-admin-header h6 { margin: 0; font-weight: 600; color: white; font-size: .9rem; }
+        .card-admin-body { padding: 20px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: all .3s; }
+        .stat-card:hover { border-color: rgba(255,107,0,.35); transform: translateY(-3px); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .stat-value { font-size: 1.8rem; font-weight: 800; color: white; line-height: 1.1; margin-top: 12px; }
+        .stat-label { color: var(--muted); font-size: .75rem; margin-top: 3px; }
+
+        /* ── TABLE ── */
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th { color: var(--muted); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .admin-table td { padding: 13px 14px; border-bottom: 1px solid rgba(255,255,255,.03); font-size: .83rem; vertical-align: middle; }
+        .admin-table tr:hover td { background: rgba(255,255,255,.02); }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .cb-col { width: 36px; }
+        .cb-col input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--saffron); cursor: pointer; }
+
+        /* ── BADGES ── */
+        .badge-a { padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; display: inline-block; white-space: nowrap; }
+        .b-success { background: rgba(0,200,83,.15); color: var(--success); }
+        .b-warning { background: rgba(255,214,0,.15); color: var(--warning); }
+        .b-danger  { background: rgba(255,23,68,.15);  color: var(--danger); }
+        .b-info    { background: rgba(0,176,255,.15);  color: var(--info); }
+        .b-default { background: rgba(255,255,255,.07); color: var(--muted); }
+        .b-saffron { background: rgba(255,107,0,.18); color: var(--saffron); }
+
+        /* ── FORM ── */
+        .a-input { background: rgba(255,255,255,.05); border: 1px solid var(--border); color: white; border-radius: 9px; padding: 10px 13px; font-size: .84rem; width: 100%; transition: all .3s; font-family: 'Poppins', sans-serif; }
+        .a-input:focus { outline: none; border-color: var(--saffron); background: rgba(255,107,0,.05); color: white; box-shadow: 0 0 0 3px rgba(255,107,0,.12); }
+        .a-input::placeholder { color: var(--muted); }
+        .a-input option { background: var(--card); }
+        .a-label { color: var(--muted); font-size: .78rem; font-weight: 600; margin-bottom: 5px; display: block; }
+
+        /* ── BUTTONS ── */
+        .btn-primary-a { background: linear-gradient(135deg, var(--saffron), var(--gold)); color: white; border: none; padding: 10px 20px; border-radius: 9px; font-weight: 600; font-size: .84rem; cursor: pointer; transition: all .3s; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+        .btn-primary-a:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,0,.4); color: white; }
+        .btn-sm-a { padding: 5px 12px; border-radius: 7px; font-size: .75rem; font-weight: 600; cursor: pointer; border: 1px solid; transition: all .2s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn-edit  { background: rgba(0,176,255,.1); border-color: rgba(0,176,255,.25); color: var(--info); }
+        .btn-edit:hover  { background: rgba(0,176,255,.22); color: var(--info); }
+        .btn-del   { background: rgba(255,23,68,.1); border-color: rgba(255,23,68,.25); color: var(--danger); }
+        .btn-del:hover   { background: rgba(255,23,68,.22); color: var(--danger); }
+        .btn-ok    { background: rgba(0,200,83,.1); border-color: rgba(0,200,83,.25); color: var(--success); }
+        .btn-ok:hover    { background: rgba(0,200,83,.22); color: var(--success); }
+        .btn-warn  { background: rgba(255,214,0,.1); border-color: rgba(255,214,0,.25); color: var(--warning); }
+        .btn-warn:hover  { background: rgba(255,214,0,.22); color: var(--warning); }
+
+        /* ── TOGGLE SWITCH ── */
+        .toggle-switch { position: relative; display: inline-block; width: 38px; height: 20px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,.15); border-radius: 20px; cursor: pointer; transition: .3s; }
+        .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .3s; }
+        input:checked + .toggle-slider { background: var(--saffron); }
+        input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+        /* ── IMAGE PREVIEW ── */
+        .img-preview-box { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all .3s; }
+        .img-preview-box:hover { border-color: var(--saffron); }
+        .img-preview-box img { max-height: 180px; border-radius: 8px; object-fit: cover; }
+
+        /* ── ALERT INLINE ── */
+        .alert-admin { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: .84rem; display: flex; align-items: center; gap: 10px; }
+        .alert-admin.success { background: rgba(0,200,83,.12); border: 1px solid rgba(0,200,83,.25); color: #69f0ae; }
+        .alert-admin.error   { background: rgba(255,23,68,.12); border: 1px solid rgba(255,23,68,.25); color: #ff5252; }
+
+        /* ── MISC ── */
+        .search-bar { position: relative; }
+        .search-bar i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .8rem; }
+        .search-bar input { padding-left: 34px; }
+        .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+        .filter-tab { padding: 6px 14px; border-radius: 20px; font-size: .76rem; font-weight: 600; text-decoration: none; background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--border); transition: all .2s; }
+        .filter-tab:hover, .filter-tab.active { background: rgba(255,107,0,.18); color: var(--gold); border-color: var(--saffron); }
+        .bulk-bar { background: rgba(255,107,0,.1); border: 1px solid rgba(255,107,0,.25); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 12px; }
+        .bulk-bar.visible { display: flex; }
+        .item-thumb { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; }
+        .scrollable { overflow-x: auto; }
+
+        @media(max-width:768px){
+            .sidebar{transform:translateX(-100%)}
+            .sidebar.open{transform:translateX(0)}
+            .main{margin-left:0}
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <h4>😎 Gwalia Admin</h4>
+        <small>Restaurant Control Panel</small>
+    </div>
+
+    <div class="nav-section">Main</div>
+    <a href="{% url 'admin_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    <a href="{% url 'admin_analytics' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_analytics' %}active{% endif %}">
+        <i class="fas fa-chart-line"></i> Analytics
+    </a>
+
+    <div class="nav-section">Manage</div>
+    <a href="{% url 'admin_menu' %}" class="nav-item {% if 'admin_menu' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-utensils"></i> Menu Items
+    </a>
+    <a href="{% url 'admin_orders' %}" class="nav-item {% if 'admin_order' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-receipt"></i> Orders
+    </a>
+    <a href="{% url 'admin_payments' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_payments' %}active{% endif %}">
+        <i class="fas fa-credit-card"></i> Payments
+    </a>
+    <a href="{% url 'admin_customers' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_customers' %}active{% endif %}">
+        <i class="fas fa-users"></i> Customers
+    </a>
+
+    <div class="nav-section">Content</div>
+    <a href="{% url 'admin_reviews' %}" class="nav-item {% if 'admin_review' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-star"></i> Reviews
+    </a>
+    <a href="{% url 'admin_messages' %}" class="nav-item {% if 'admin_message' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-envelope"></i> Messages
+    </a>
+
+    <div class="nav-section">Quick Add</div>
+    <a href="{% url 'admin_menu_add' %}" class="nav-item">
+        <i class="fas fa-plus-circle"></i> Add Dish
+    </a>
+    <a href="{% url 'home' %}" target="_blank" class="nav-item">
+        <i class="fas fa-external-link-alt"></i> View Website
+    </a>
+
+    <div class="sidebar-footer">
+        <div class="avatar-sm">{{ request.session.admin_username|first|upper|default:"A" }}</div>
+        <div class="sidebar-footer-info">
+            <strong>{{ request.session.admin_name|default:request.session.admin_username|default:"Admin" }}</strong>
+            <small>Super Admin</small>
+        </div>
+        <a href="{% url 'admin_logout' %}" style="color:var(--muted);font-size:.9rem" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="d-lg-none tb-btn" style="padding:6px 10px"><i class="fas fa-bars"></i></button>
+            <div>
+                <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+                <div class="breadcrumb-mini">{% block breadcrumb %}Gwalia Admin{% endblock %}</div>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <span class="tb-time" id="clock"></span>
+            <a href="{% url 'admin_menu_add' %}" class="tb-btn"><i class="fas fa-plus"></i> New Dish</a>
+            <a href="{% url 'admin_logout' %}" class="tb-btn"><i class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </div>
+
+    <div class="page-body">
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="alert-admin {% if msg.tags == 'error' %}error{% else %}success{% endif %}">
+                <i class="fas fa-{% if msg.tags == 'error' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+                {{ msg }}
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Clock
+    function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+    tick(); setInterval(tick,1000);
+
+    // Bulk checkbox logic
+    function initBulk(){
+        const selectAll = document.getElementById('selectAll');
+        const checkboxes = document.querySelectorAll('.row-check');
+        const bulkBar = document.getElementById('bulkBar');
+        const bulkCount = document.getElementById('bulkCount');
+        const bulkIds = document.getElementById('bulkIds');
+
+        function updateBulk(){
+            const checked = [...checkboxes].filter(c=>c.checked);
+            if(bulkBar){
+                bulkBar.classList.toggle('visible', checked.length > 0);
+                if(bulkCount) bulkCount.textContent = checked.length;
+                if(bulkIds) bulkIds.value = checked.map(c=>c.value).join(',');
+            }
+        }
+        if(selectAll) selectAll.addEventListener('change', ()=>{
+            checkboxes.forEach(c=>c.checked=selectAll.checked); updateBulk();
+        });
+        checkboxes.forEach(c=>c.addEventListener('change', ()=>{
+            if(selectAll) selectAll.checked=[...checkboxes].every(c=>c.checked);
+            updateBulk();
+        }));
+    }
+    document.addEventListener('DOMContentLoaded', initBulk);
+
+    // Confirm delete
+    function confirmDel(msg){return confirm(msg||'Delete this item? This cannot be undone.');}
+
+    // Toggle row
+    function ajaxToggle(pk, field, el){
+        fetch(`/admin-dashboard/menu/${pk}/toggle/?field=${field}`)
+        .then(r=>r.json()).then(d=>{
+            if(d.success){
+                el.checked = d.value;
+                const lbl = el.closest('label');
+                if(lbl) lbl.title = d.value ? 'Enabled' : 'Disabled';
+            }
+            
+        });
+    }
+    window.onload = () => {
+        const forms = document.querySelectorAll('#menuForm');
+        forms.forEach((form, index) => {
+            if (index > 0) form.remove();
+        });
+    };
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}👥 Customers{% endblock %}
+{% block breadcrumb %}Customers → All{% endblock %}
+
+{% block content %}
+<form method="GET" class="mb-4">
+    <div class="search-bar" style="max-width:340px">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ search }}" class="a-input" placeholder="Search by name, username, email..." style="padding-left:34px">
+    </div>
+</form>
+<div class="card-admin">
+    <div class="scrollable">
+        <table class="admin-table">
+            <thead>
+                <tr><th>#</th><th>User</th><th>Email</th><th>Phone</th><th>Orders</th><th>Joined</th></tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td style="color:var(--muted)">{{ forloop.counter }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0">{{ c.first_name|first|default:c.username|first|upper }}</div>
+                            <div>
+                                <div style="font-weight:600;color:white;font-size:.84rem">{{ c.get_full_name|default:c.username }}</div>
+                                <div style="color:var(--muted);font-size:.72rem">@{{ c.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color:var(--muted);font-size:.82rem">{{ c.email|default:"—" }}</td>
+                    <td style="color:var(--muted);font-size:.82rem">{{ c.phone|default:"—" }}</td>
+                    <td><span class="badge-a b-info">{{ c.order_set.count }} orders</span></td>
+                    <td style="color:var(--muted);font-size:.76rem">{{ c.date_joined|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No customers yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

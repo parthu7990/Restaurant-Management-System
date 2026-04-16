@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.contact-hero { background: linear-gradient(135deg, var(--dark), #2D1B00); padding: 60px 0; text-align: center; position: relative; overflow: hidden; }
+.contact-hero::before { content:''; position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80') center/cover; opacity:0.12; }
+.contact-hero h1 { color:white; position:relative; }
+.contact-section { padding: 70px 0; }
+.info-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.07); height: 100%; }
+.info-icon { width: 55px; height: 55px; background: linear-gradient(135deg, var(--saffron), var(--gold)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: white; margin-bottom: 15px; }
+.form-control, .form-control:focus { border-radius: 12px; border: 2px solid #e8e8e8; padding: 13px 16px; transition: all 0.3s; box-shadow: none; }
+.form-control:focus { border-color: var(--saffron); }
+.map-container { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+{% endblock %}
+
+{% block content %}
+<section class="contact-hero">
+    <div class="container" style="position:relative;z-index:1">
+        <h1>📍 Get In Touch</h1>
+        <p style="color:rgba(255,255,255,0.7);margin-top:10px">We're here to help! Reach out for orders, catering, or feedback.</p>
+    </div>
+</section>
+
+<section class="contact-section">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-3 col-sm-6">
+                <div class="info-card text-center">
+                    <div class="info-icon mx-auto"><i class="fas fa-map-marker-alt"></i></div>
+                    <h6 style="font-weight:700">Address</h6>
+                    <p style="color:#888;font-size:0.88rem">Main Road, Himatnagar,<br>Gujarat - 383001</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="info-card text-center">
+                    <div class="info-icon mx-auto"><i class="fas fa-phone-alt"></i></div>
+                    <h6 style="font-weight:700">Phone</h6>
+                    <p style="color:#888;font-size:0.88rem">+91 98765 43210<br>+91 87654 32109</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="info-card text-center">
+                    <div class="info-icon mx-auto"><i class="fas fa-clock"></i></div>
+                    <h6 style="font-weight:700">Hours</h6>
+                    <p style="color:#888;font-size:0.88rem">Mon–Sun<br>8:00 AM – 10:00 PM</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="info-card text-center">
+                    <div class="info-icon mx-auto"><i class="fas fa-envelope"></i></div>
+                    <h6 style="font-weight:700">Email</h6>
+                    <p style="color:#888;font-size:0.88rem">info@gwaliasweets.in<br>orders@gwaliasweets.in</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div style="background:white;border-radius:20px;padding:35px;box-shadow:0 5px 20px rgba(0,0,0,0.07)">
+                    <h4 style="font-weight:800;margin-bottom:25px"><i class="fas fa-paper-plane me-2" style="color:var(--saffron)"></i>Send Us a Message</h4>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-600" style="font-size:0.88rem">Your Name *</label>
+                                <input type="text" class="form-control" name="name" placeholder="Ramesh Patel" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-600" style="font-size:0.88rem">Email *</label>
+                                <input type="email" class="form-control" name="email" placeholder="ramesh@email.com" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-600" style="font-size:0.88rem">Message *</label>
+                                <textarea class="form-control" name="message" rows="5" placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-saffron btn w-100 mt-4" style="padding:14px">
+                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="map-container" style="height:100%;min-height:400px">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3666.3!2d72.966!3d23.599!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDM1JzU2LjQiTiA3MsKwNTcnNTcuNiJF!5e0!3m2!1sen!2sin!4v1234567890"
+                        width="100%" height="100%" style="border:0;min-height:400px" allowfullscreen="" loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- WhatsApp CTA -->
+        <div class="mt-5 text-center p-5 rounded-4" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9)">
+            <div style="font-size:3rem;margin-bottom:15px">💬</div>
+            <h4 style="color:#1B5E20;font-weight:800">Prefer WhatsApp?</h4>
+            <p style="color:#388E3C;margin-bottom:20px">Chat with us instantly for quick orders and inquiries</p>
+            <a href="https://wa.me/919876543210?text=Hello%20Gwalia%20Sweets!%20I%20want%20to%20place%20an%20order."
+               target="_blank" style="background:#25D366;color:white;padding:14px 35px;border-radius:30px;text-decoration:none;font-weight:700;font-size:1rem;display:inline-block">
+                <i class="fab fa-whatsapp me-2" style="font-size:1.2rem"></i>Chat on WhatsApp
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

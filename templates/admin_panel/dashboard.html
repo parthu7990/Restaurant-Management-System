@@ -1,0 +1,226 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 Dashboard Overview{% endblock %}
+
+{% block extra_css %}
+.chart-container { position:relative; height:260px; }
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:rgba(255,107,0,0.15)">🛒</div>
+                <span style="color:var(--success);font-size:0.78rem;background:rgba(0,200,83,0.1);padding:3px 10px;border-radius:20px">Total</span>
+            </div>
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:rgba(0,200,83,0.15)">💰</div>
+                <span style="color:var(--success);font-size:0.78rem;background:rgba(0,200,83,0.1);padding:3px 10px;border-radius:20px">Revenue</span>
+            </div>
+            <div class="stat-value" style="font-size:1.6rem">₹{{ total_revenue|floatformat:0 }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:rgba(255,214,0,0.15)">⏳</div>
+                <span style="color:var(--warning);font-size:0.78rem;background:rgba(255,214,0,0.1);padding:3px 10px;border-radius:20px">Pending</span>
+            </div>
+            <div class="stat-value">{{ pending_orders }}</div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:rgba(0,176,255,0.15)">🍽️</div>
+                <span style="color:var(--info);font-size:0.78rem;background:rgba(0,176,255,0.1);padding:3px 10px;border-radius:20px">Menu</span>
+            </div>
+            <div class="stat-value">{{ total_items }}</div>
+            <div class="stat-label">Menu Items</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h6>📈 Orders - Last 7 Days</h6>
+                <span style="color:var(--text-muted);font-size:0.8rem">Daily trend</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container">
+                    <canvas id="ordersChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card" style="height:100%">
+            <div class="panel-header">
+                <h6>🍕 Order Status</h6>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container" style="height:220px">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT ORDERS TABLE -->
+<div class="panel-card">
+    <div class="panel-header">
+        <h6>🧾 Recent Orders</h6>
+        <a href="{% url 'admin_orders' %}" style="color:var(--saffron);font-size:0.82rem;text-decoration:none">View All →</a>
+    </div>
+    <div class="panel-body" style="padding:0">
+        <div style="overflow-x:auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><span style="color:var(--gold);font-weight:600">#GWL{{ order.id|stringformat:"04d" }}</span></td>
+                        <td>{{ order.customer_name }}</td>
+                        <td style="color:var(--text-muted)">{{ order.phone }}</td>
+                        <td style="font-weight:700;color:var(--saffron)">₹{{ order.total_price }}</td>
+                        <td>
+                            <span class="badge-admin {% if order.payment_status == 'paid' %}badge-success{% elif order.payment_status == 'failed' %}badge-danger{% else %}badge-warning{% endif %}">
+                                {{ order.payment_status|capfirst }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-admin {% if order.status == 'completed' %}badge-success{% elif order.status == 'cancelled' %}badge-danger{% elif order.status == 'preparing' %}badge-info{% else %}badge-warning{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="color:var(--text-muted);font-size:0.8rem">{{ order.created_at|date:"d M, h:i A" }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'admin_order_status' order.pk %}" style="display:inline">
+                                {% csrf_token %}
+                                <select name="status" class="admin-input" style="width:120px;padding:5px 8px;font-size:0.78rem" onchange="this.form.submit()">
+                                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="paid" {% if order.status == 'paid' %}selected{% endif %}>Paid</option>
+                                    <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparing</option>
+                                    <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Completed</option>
+                                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px">No orders yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- QUICK LINKS -->
+<div class="row g-3 mt-2">
+    <div class="col-md-4">
+        <a href="{% url 'admin_menu_add' %}" style="text-decoration:none">
+            <div class="stat-card d-flex align-items-center gap-3" style="cursor:pointer">
+                <div class="stat-icon" style="background:rgba(0,176,255,0.15);flex-shrink:0">➕</div>
+                <div><div style="font-weight:600;color:white">Add Menu Item</div><div style="color:var(--text-muted);font-size:0.8rem">Add new dish to menu</div></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'admin_orders' %}" style="text-decoration:none">
+            <div class="stat-card d-flex align-items-center gap-3" style="cursor:pointer">
+                <div class="stat-icon" style="background:rgba(255,107,0,0.15);flex-shrink:0">📋</div>
+                <div><div style="font-weight:600;color:white">Manage Orders</div><div style="color:var(--text-muted);font-size:0.8rem">Update order statuses</div></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'admin_reviews' %}" style="text-decoration:none">
+            <div class="stat-card d-flex align-items-center gap-3" style="cursor:pointer">
+                <div class="stat-icon" style="background:rgba(255,214,0,0.15);flex-shrink:0">⭐</div>
+                <div><div style="font-weight:600;color:white">Approve Reviews</div><div style="color:var(--text-muted);font-size:0.8rem">Moderate customer reviews</div></div>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const chartData = {{ chart_data|safe }};
+const labels = chartData.map(d => d.day);
+const counts = chartData.map(d => d.count);
+
+// Orders Line Chart
+new Chart(document.getElementById('ordersChart'), {
+    type: 'bar',
+    data: {
+        labels,
+        datasets: [{
+            label: 'Orders',
+            data: counts,
+            backgroundColor: 'rgba(255,107,0,0.3)',
+            borderColor: '#FF6B00',
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#888' } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#888', stepSize: 1 }, beginAtZero: true }
+        }
+    }
+});
+
+// Status Doughnut Chart
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Pending', 'Preparing', 'Completed', 'Cancelled'],
+        datasets: [{
+            data: [{{ pending_orders }}, 3, {{ total_orders|default:0 }}, 1],
+            backgroundColor: ['rgba(255,214,0,0.8)', 'rgba(0,176,255,0.8)', 'rgba(0,200,83,0.8)', 'rgba(255,23,68,0.8)'],
+            borderWidth: 0,
+            hoverOffset: 6
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#888', padding: 12, font: { size: 11 } } }
+        }
+    }
+});
+</script>
+{% endblock %}

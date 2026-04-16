@@ -1,0 +1,98 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}📊 Analytics & Reports{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Top Selling Items -->
+    <div class="col-lg-6">
+        <div class="card-admin">
+            <div class="card-admin-header"><h6>🏆 Top Selling Dishes</h6></div>
+            <div class="card-admin-body" style="padding:0">
+                <table class="admin-table">
+                    <thead><tr><th>#</th><th>Dish</th><th>Category</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for item in top_items %}
+                        <tr>
+                            <td style="color:{% if forloop.counter == 1 %}#FFD700{% elif forloop.counter == 2 %}#C0C0C0{% elif forloop.counter == 3 %}#CD7F32{% else %}var(--muted){% endif %};font-weight:700">
+                                {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}
+                            </td>
+                            <td style="font-weight:600;color:white">{{ item.menu_item__name }}</td>
+                            <td><span class="badge-a b-info" style="font-size:.68rem">{{ item.menu_item__category }}</span></td>
+                            <td style="font-weight:700;color:var(--gold)">{{ item.total_qty }}</td>
+                            <td style="font-weight:700;color:var(--saffron)">₹{{ item.total_rev|floatformat:0 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">No sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Revenue Chart -->
+    <div class="col-lg-6">
+        <div class="card-admin">
+            <div class="card-admin-header"><h6>📈 Monthly Revenue (Last 6 Months)</h6></div>
+            <div class="card-admin-body">
+                <canvas id="monthlyChart" style="max-height:280px"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 30-day Orders -->
+    <div class="col-12">
+        <div class="card-admin">
+            <div class="card-admin-header"><h6>📦 Daily Orders — Last 30 Days</h6></div>
+            <div class="card-admin-body">
+                <canvas id="dailyChart" style="max-height:200px"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const monthly = {{ monthly_data|safe }};
+const daily   = {{ daily_data|safe }};
+
+Chart.defaults.color = '#666';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: monthly.map(d=>d.month),
+        datasets: [
+            { label: 'Revenue (₹)', data: monthly.map(d=>d.revenue), backgroundColor: 'rgba(255,107,0,0.7)', borderColor: '#FF6B00', borderRadius: 8, yAxisID: 'y' },
+            { label: 'Orders', data: monthly.map(d=>d.orders), backgroundColor: 'rgba(0,176,255,0.5)', borderColor: '#00B0FF', borderRadius: 8, yAxisID: 'y1' },
+        ]
+    },
+    options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ labels:{ color:'#aaa', font:{size:11} } } },
+        scales:{
+            y:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#666'}, beginAtZero:true },
+            y1:{ position:'right', grid:{display:false}, ticks:{color:'#666'}, beginAtZero:true }
+        }
+    }
+});
+
+new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+        labels: daily.map(d=>d.day),
+        datasets: [{ label: 'Orders', data: daily.map(d=>d.count), borderColor:'#FF6B00', backgroundColor:'rgba(255,107,0,0.1)', fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#FF6B00' }]
+    },
+    options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false} },
+        scales:{ x:{ticks:{color:'#555',maxRotation:45,font:{size:10}}}, y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#666'},beginAtZero:true,stepSize:1} }
+    }
+});
+</script>
+{% endblock %}

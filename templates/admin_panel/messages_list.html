@@ -1,0 +1,53 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Messages{% endblock %}
+{% block page_title %}✉️ Contact Messages{% endblock %}
+{% block breadcrumb %}Messages → Inbox{% endblock %}
+
+{% block content %}
+<div class="filter-tabs">
+    <a href="{% url 'admin_messages' %}" class="filter-tab {% if not active_status %}active{% endif %}">All ({{ messages|length }})</a>
+    <a href="?status=unread" class="filter-tab {% if active_status == 'unread' %}active{% endif %}">🔴 Unread ({{ total_unread }})</a>
+    <a href="?status=read" class="filter-tab {% if active_status == 'read' %}active{% endif %}">✅ Read</a>
+</div>
+
+<div class="card-admin">
+    <div class="scrollable">
+        <table class="admin-table">
+            <thead>
+                <tr><th>From</th><th>Email</th><th>Message</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for msg in messages %}
+                <tr style="{% if not msg.is_read %}background:rgba(255,107,0,.04){% endif %}">
+                    <td style="font-weight:600;color:white;white-space:nowrap">
+                        {% if not msg.is_read %}<span style="width:8px;height:8px;background:var(--saffron);border-radius:50%;display:inline-block;margin-right:6px"></span>{% endif %}
+                        {{ msg.name }}
+                    </td>
+                    <td><a href="mailto:{{ msg.email }}" style="color:var(--info);font-size:.82rem">{{ msg.email }}</a></td>
+                    <td style="max-width:350px">
+                        <div style="color:var(--text);font-size:.83rem;line-height:1.5">{{ msg.message }}</div>
+                    </td>
+                    <td>
+                        <span class="badge-a {% if msg.is_read %}b-default{% else %}b-saffron{% endif %}">
+                            {% if msg.is_read %}✅ Read{% else %}🔴 Unread{% endif %}
+                        </span>
+                    </td>
+                    <td style="color:var(--muted);font-size:.76rem;white-space:nowrap">{{ msg.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'admin_message_read' msg.pk %}" class="btn-sm-a {% if msg.is_read %}btn-warn{% else %}btn-ok{% endif %}">
+                                {% if msg.is_read %}Mark Unread{% else %}Mark Read{% endif %}
+                            </a>
+                            <a href="mailto:{{ msg.email }}?subject=Re: Your message to Gwalia Sweets" class="btn-sm-a btn-edit" title="Reply by email"><i class="fas fa-reply"></i></a>
+                            <a href="{% url 'admin_message_delete' msg.pk %}" class="btn-sm-a btn-del" onclick="return confirmDel('Delete message from {{ msg.name }}?')"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No messages yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

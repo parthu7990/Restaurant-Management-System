@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.checkout-hero { background: linear-gradient(135deg, var(--dark), #2D1B00); padding: 50px 0; text-align: center; }
+.checkout-hero h1 { color: white; }
+.checkout-section { padding: 50px 0; }
+.form-card { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+.form-label { font-weight: 600; font-size: 0.9rem; color: #444; }
+.form-control { border-radius: 10px; border: 2px solid #e0e0e0; padding: 12px 15px; transition: all 0.3s; }
+.form-control:focus { border-color: var(--saffron); box-shadow: 0 0 0 3px rgba(255,107,0,0.1); }
+.order-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); position: sticky; top: 90px; }
+.pay-btn { background: linear-gradient(135deg, #1a237e, #3949ab); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; width: 100%; cursor: pointer; transition: all 0.3s; }
+.pay-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(57,73,171,0.4); }
+{% endblock %}
+
+{% block content %}
+<div class="checkout-hero">
+    <div class="container">
+        <h1>🔐 Checkout</h1>
+        <p style="color:rgba(255,255,255,0.7)">Complete your order securely</p>
+    </div>
+</div>
+
+<section class="checkout-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="form-card">
+                    <h4 class="mb-4"><i class="fas fa-user-circle me-2" style="color:var(--saffron)"></i>Delivery Information</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="name" value="{{ user.get_full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" value="{{ user.phone }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="{{ user.email }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Delivery Address *</label>
+                            <textarea class="form-control" id="address" rows="3" required>{{ user.address }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Special Instructions (optional)</label>
+                            <textarea class="form-control" id="notes" rows="2" placeholder="Any special requests?"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="order-card">
+                    <h4 class="mb-4"><i class="fas fa-receipt me-2" style="color:var(--saffron)"></i>Order Summary</h4>
+                    {% for ci in cart_items %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ ci.item.get_image }}" style="width:40px;height:40px;border-radius:8px;object-fit:cover" onerror="this.src='https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=100'">
+                            <div>
+                                <div style="font-weight:600;font-size:0.9rem">{{ ci.item.name }}</div>
+                                <div style="color:#888;font-size:0.8rem">x{{ ci.quantity }}</div>
+                            </div>
+                        </div>
+                        <span style="font-weight:700;color:var(--saffron)">₹{{ ci.subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:#666">Subtotal</span>
+                        <span>₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:#666">Delivery</span>
+                        <span style="color:var(--green);font-weight:600">FREE</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:2px solid var(--cream)">
+                        <span style="font-size:1.2rem;font-weight:800">Total</span>
+                        <span style="font-size:1.3rem;font-weight:800;color:var(--saffron)">₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    <button class="pay-btn mt-4" onclick="initiatePayment()">
+                        <i class="fas fa-lock me-2"></i>Pay ₹{{ total|floatformat:2 }} Securely
+                    </button>
+                    <p class="text-center mt-3" style="font-size:0.8rem;color:#aaa">
+                        <i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>Powered by Razorpay • 100% Secure
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function initiatePayment() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const address = document.getElementById('address').value;
+    const email = document.getElementById('email').value;
+    
+    if(!name || !phone || !address) { showToast('Please fill all required fields!', 'error'); return; }
+    
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    
+    const fd = new FormData();
+    fd.append('name', name); fd.append('phone', phone);
+    fd.append('address', address); fd.append('email', email);
+    fd.append('csrfmiddlewaretoken', getCookie('csrftoken'));
+    
+    fetch('{% url "create_order" %}', { method: 'POST', body: fd })
+    .then(r=>r.json()).then(data=>{
+        document.getElementById('loadingOverlay').style.display = 'none';
+        if(data.error) { showToast(data.error, 'error'); return; }
+        
+        const options = {
+            key: '{{ razorpay_key }}',
+            amount: data.amount,
+            currency: 'INR',
+            name: 'Gwalia Sweets & Restaurant',
+            description: 'Food Order #' + data.order_id,
+            order_id: data.razorpay_order_id,
+            image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=100',
+            prefill: { name: name, contact: phone, email: email },
+            theme: { color: '#FF6B00' },
+            handler: function(response) {
+                document.getElementById('loadingOverlay').style.display = 'flex';
+                fetch('{% url "payment_success" %}', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+                    body: JSON.stringify({
+                        order_id: data.order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                }).then(r=>r.json()).then(d=>{
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    if(d.success) window.location.href = '/orders/confirmation/' + data.order_id + '/';
+                    else showToast('Payment verification failed!', 'error');
+                });
+            },
+            modal: { ondismiss: function() { showToast('Payment cancelled.', 'error'); } }
+        };
+        
+        if(data.razorpay_order_id) {
+            const rzp = new Razorpay(options);
+            rzp.open();
+        } else {
+            // Fallback for test without Razorpay keys
+            fetch('{% url "payment_success" %}', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+                body: JSON.stringify({ order_id: data.order_id, razorpay_payment_id: 'test_'+Date.now(), razorpay_order_id: '', razorpay_signature: '' })
+            }).then(r=>r.json()).then(d=>{ window.location.href = '/orders/confirmation/' + data.order_id + '/'; });
+        }
+    }).catch(e=>{ document.getElementById('loadingOverlay').style.display='none'; showToast('Error placing order!','error'); });
+}
+</script>
+{% endblock %}

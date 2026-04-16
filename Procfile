@@ -1,0 +1,1 @@
+web: gunicorn gwalia_sweets.wsgi:application

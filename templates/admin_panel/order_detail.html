@@ -1,0 +1,210 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Order #GWL{{ order.id|stringformat:"04d" }}{% endblock %}
+{% block page_title %}🧾 Order #GWL{{ order.id|stringformat:"04d" }}{% endblock %}
+{% block breadcrumb %}Orders → Detail{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- LEFT: Items + Timeline -->
+    <div class="col-lg-8">
+
+        <!-- Order Items -->
+        <div class="card-admin mb-4">
+            <div class="card-admin-header">
+                <h6>🛒 Ordered Items</h6>
+                <span class="badge-a b-saffron">{{ order.items.count }} item(s)</span>
+            </div>
+            <div class="card-admin-body" style="padding:0">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Item</th><th>Category</th><th>Unit Price</th><th>Qty</th><th>Subtotal</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ item.menu_item.get_image }}" style="width:42px;height:42px;border-radius:9px;object-fit:cover" onerror="this.src='https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=100'">
+                                    <div>
+                                        <div style="font-weight:600;color:white;font-size:.85rem">{{ item.menu_item.name }}</div>
+                                        <div style="font-size:.72rem;color:var(--muted)">{% if item.menu_item.is_veg %}🟢 Veg{% else %}🔴 Non-Veg{% endif %}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge-a b-info" style="font-size:.7rem">{{ item.menu_item.get_category_display }}</span></td>
+                            <td style="color:var(--muted)">₹{{ item.price }}</td>
+                            <td style="font-weight:600;color:white">×{{ item.quantity }}</td>
+                            <td style="font-weight:800;color:var(--saffron)">₹{{ item.subtotal }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" style="text-align:right;font-weight:700;color:white;padding:14px 14px;border-top:1px solid var(--border)">Total:</td>
+                            <td style="font-weight:900;color:var(--saffron);font-size:1.1rem;border-top:1px solid var(--border)">₹{{ order.total_price }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Update Status Form -->
+        <div class="card-admin mb-4">
+            <div class="card-admin-header"><h6>⚙️ Update Order</h6></div>
+            <div class="card-admin-body">
+                <form method="POST" action="{% url 'admin_order_status' order.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="redirect_detail" value="1">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="a-label">Order Status</label>
+                            <select name="status" class="a-input">
+                                {% for st_key, st_name in statuses %}
+                                <option value="{{ st_key }}" {% if order.status == st_key %}selected{% endif %}>{{ st_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="a-label">Payment Status</label>
+                            <select name="payment_status" class="a-input">
+                                <option value="pending" {% if order.payment_status == 'pending' %}selected{% endif %}>⏳ Pending</option>
+                                <option value="paid"    {% if order.payment_status == 'paid'    %}selected{% endif %}>✅ Paid</option>
+                                <option value="failed"  {% if order.payment_status == 'failed'  %}selected{% endif %}>❌ Failed</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn-primary-a"><i class="fas fa-save"></i> Update Order Status</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Status Pipeline Visual -->
+        <div class="card-admin">
+            <div class="card-admin-header"><h6>📦 Order Progress</h6></div>
+            <div class="card-admin-body">
+                <div class="d-flex align-items-center gap-0" style="overflow-x:auto">
+                    {% for st_key, st_name in statuses %}
+                    {% if st_key != 'cancelled' %}
+                    <div style="text-align:center;flex:1;min-width:80px">
+                        <div style="width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;
+                            {% if order.status == st_key %}background:var(--saffron);color:white;box-shadow:0 0 0 4px rgba(255,107,0,.25)
+                            {% elif order.status == 'completed' or order.status == 'paid' and st_key == 'pending' %}background:var(--success);color:white
+                            {% else %}background:rgba(255,255,255,.07);color:var(--muted){% endif %}">
+                            {% if st_key == 'pending' %}⏳{% elif st_key == 'paid' %}💳{% elif st_key == 'preparing' %}👨‍🍳{% elif st_key == 'completed' %}✅{% endif %}
+                        </div>
+                        <div style="font-size:.7rem;font-weight:600;{% if order.status == st_key %}color:var(--gold){% else %}color:var(--muted){% endif %}">{{ st_name }}</div>
+                    </div>
+                    {% if not forloop.last and st_key != 'preparing' %}
+                    <div style="height:2px;flex:1;background:{% if order.status != 'pending' and order.status != 'cancelled' %}var(--saffron){% else %}rgba(255,255,255,.1){% endif %};min-width:20px;margin-bottom:22px"></div>
+                    {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Customer + Payment info -->
+    <div class="col-lg-4">
+
+        <!-- Customer Details -->
+        <div class="card-admin mb-4">
+            <div class="card-admin-header"><h6>👤 Customer Details</h6></div>
+            <div class="card-admin-body">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Full Name</div>
+                        <div style="font-weight:600;color:white">{{ order.customer_name }}</div>
+                    </div>
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Phone</div>
+                        <div style="color:white"><a href="tel:{{ order.phone }}" style="color:var(--gold)">{{ order.phone }}</a></div>
+                    </div>
+                    {% if order.email %}
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Email</div>
+                        <div><a href="mailto:{{ order.email }}" style="color:var(--gold);font-size:.85rem">{{ order.email }}</a></div>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Delivery Address</div>
+                        <div style="color:white;font-size:.85rem;line-height:1.5">{{ order.address }}</div>
+                    </div>
+                    {% if order.user %}
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Registered User</div>
+                        <span class="badge-a b-info">@{{ order.user.username }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="card-admin mb-4">
+            <div class="card-admin-header"><h6>💳 Payment Details</h6></div>
+            <div class="card-admin-body">
+                {% if payment %}
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Status</span>
+                        <span class="badge-a {% if payment.status == 'success' %}b-success{% elif payment.status == 'failed' %}b-danger{% else %}b-warning{% endif %}">
+                            {{ payment.status|capfirst }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Amount</span>
+                        <span style="font-weight:700;color:var(--saffron)">₹{{ payment.amount }}</span>
+                    </div>
+                    {% if payment.razorpay_order_id %}
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Razorpay Order ID</div>
+                        <div style="font-size:.72rem;color:var(--info);word-break:break-all">{{ payment.razorpay_order_id }}</div>
+                    </div>
+                    {% endif %}
+                    {% if payment.razorpay_payment_id %}
+                    <div>
+                        <div style="color:var(--muted);font-size:.72rem;margin-bottom:2px">Payment ID</div>
+                        <div style="font-size:.72rem;color:var(--success);word-break:break-all">{{ payment.razorpay_payment_id }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Paid On</span>
+                        <span style="font-size:.78rem;color:var(--text)">{{ payment.created_at|date:"d M Y, h:i A" }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <p style="color:var(--muted);font-size:.84rem;text-align:center;padding:15px 0">No payment record found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Order Meta -->
+        <div class="card-admin">
+            <div class="card-admin-header"><h6>📌 Order Info</h6></div>
+            <div class="card-admin-body">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Order #</span>
+                        <span style="font-weight:700;color:var(--gold)">#GWL{{ order.id|stringformat:"04d" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Placed On</span>
+                        <span style="font-size:.78rem">{{ order.created_at|date:"d M Y, h:i A" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--muted);font-size:.8rem">Last Updated</span>
+                        <span style="font-size:.78rem">{{ order.updated_at|date:"d M Y, h:i A" }}</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{% url 'admin_orders' %}" class="btn-sm-a btn-edit" style="flex:1;justify-content:center"><i class="fas fa-arrow-left"></i> All Orders</a>
+                    <a href="{% url 'admin_order_delete' order.pk %}" class="btn-sm-a btn-del" onclick="return confirmDel('Delete this order?')"><i class="fas fa-trash"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

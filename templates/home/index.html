@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gwalia Sweets & Restaurant - Himatnagar{% endblock %}
+
+{% block extra_css %}
+.hero { min-height: 92vh; background: linear-gradient(135deg, #1A1A2E 0%, #2D1B00 60%, #1A1A2E 100%); position: relative; display: flex; align-items: center; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1600&q=80') center/cover; opacity: 0.2; }
+.hero-pattern { position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 50%, rgba(255,107,0,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(255,165,0,0.1) 0%, transparent 50%); }
+.hero-content { position: relative; z-index: 2; }
+.hero-badge { background: rgba(255,107,0,0.15); border: 1px solid rgba(255,107,0,0.4); color: var(--gold); padding: 6px 18px; border-radius: 20px; font-size: 0.85rem; display: inline-block; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase; }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.1; color: white; }
+.hero h1 span { background: linear-gradient(135deg, var(--saffron), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { color: rgba(255,255,255,0.75); font-size: 1.15rem; max-width: 520px; margin: 20px 0 35px; line-height: 1.7; }
+.hero-stats { display: flex; gap: 40px; margin-top: 50px; }
+.stat { text-align: center; }
+.stat h3 { font-size: 2rem; font-weight: 900; color: var(--gold); }
+.stat p { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin: 0; }
+
+.hero-image-grid { position: relative; }
+.hero-img-main { width: 100%; border-radius: 20px; height: 420px; object-fit: cover; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.hero-img-float { position: absolute; width: 140px; height: 140px; border-radius: 15px; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 3px solid rgba(255,165,0,0.5); }
+.hero-img-float.top { top: -20px; right: -20px; }
+.hero-img-float.bottom { bottom: -20px; left: -20px; }
+
+.categories-bar { background: white; padding: 25px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+.cat-item { text-align: center; padding: 15px 10px; border-radius: 12px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: var(--text-dark); }
+.cat-item:hover { background: var(--cream); transform: translateY(-3px); }
+.cat-item .icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+.cat-item span { font-size: 0.85rem; font-weight: 600; }
+
+.features { background: white; padding: 80px 0; }
+.feature-card { text-align: center; padding: 30px 20px; }
+.feature-icon { width: 70px; height: 70px; background: linear-gradient(135deg, var(--saffron), var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 1.5rem; color: white; box-shadow: 0 8px 25px rgba(255,107,0,0.3); }
+
+.featured-section { padding: 80px 0; }
+.price-tag { font-size: 1.2rem; font-weight: 700; color: var(--saffron); }
+
+.reviews-section { background: var(--dark); padding: 80px 0; }
+.reviews-section .section-title h2 { color: white; }
+.review-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,165,0,0.2); border-radius: 20px; padding: 30px; transition: all 0.3s; }
+.review-card:hover { background: rgba(255,107,0,0.08); border-color: rgba(255,107,0,0.4); transform: translateY(-5px); }
+.stars { color: var(--gold); font-size: 1.1rem; }
+.reviewer-name { color: white; font-weight: 600; }
+.review-text { color: rgba(255,255,255,0.75); font-size: 0.95rem; line-height: 1.6; }
+.reviewer-avatar { width: 45px; height: 45px; background: linear-gradient(135deg, var(--saffron), var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.1rem; }
+
+.cta-section { background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%); padding: 70px 0; text-align: center; }
+.cta-section h2 { color: white; font-size: 2.5rem; }
+.cta-section p { color: rgba(255,255,255,0.9); font-size: 1.1rem; margin: 15px 0 30px; }
+.btn-white { background: white; color: var(--saffron); padding: 14px 40px; border-radius: 30px; font-weight: 700; border: none; font-size: 1rem; transition: all 0.3s; text-decoration: none; display: inline-block; }
+.btn-white:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); color: var(--saffron); }
+
+.review-form-section { padding: 80px 0; }
+.form-control:focus, .form-select:focus { border-color: var(--saffron); box-shadow: 0 0 0 0.2rem rgba(255,107,0,0.25); }
+
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+.floating { animation: float 4s ease-in-out infinite; }
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-pattern"></div>
+    <div class="container">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6 hero-content" data-aos="fade-right">
+                <div class="hero-badge">✨ Himatnagar, Gujarat</div>
+                <h1>Taste the Magic of<br><span>Authentic India</span></h1>
+                <p>From golden jalebis to royal biryani — every dish at Gwalia is a love letter to Gujarat's rich culinary heritage.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'menu' %}" class="btn-saffron btn">🍽️ Explore Menu</a>
+                    <a href="{% url 'cart' %}" class="btn-outline-saffron" style="color:white;border-color:white">🛒 Order Now</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><h3>500+</h3><p>Dishes</p></div>
+                    <div class="stat"><h3>10K+</h3><p>Happy Customers</p></div>
+                    <div class="stat"><h3>25+</h3><p>Years Legacy</p></div>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="hero-image-grid floating">
+                    <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80" alt="Indian Food" class="hero-img-main">
+                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=300&q=80" alt="Sweets" class="hero-img-float top">
+                    <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300&q=80" alt="Biryani" class="hero-img-float bottom">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORY BAR -->
+<section class="categories-bar">
+    <div class="container">
+        <div class="row text-center g-2">
+            <div class="col"><a href="{% url 'menu' %}?category=main_course" class="cat-item d-block"><span class="icon">🍛</span><span>Main Course</span></a></div>
+            <div class="col"><a href="{% url 'menu' %}?category=breads" class="cat-item d-block"><span class="icon">🫓</span><span>Breads</span></a></div>
+            <div class="col"><a href="{% url 'menu' %}?category=rice" class="cat-item d-block"><span class="icon">🍚</span><span>Rice</span></a></div>
+            <div class="col"><a href="{% url 'menu' %}?category=snacks" class="cat-item d-block"><span class="icon">🥙</span><span>Snacks</span></a></div>
+            <div class="col"><a href="{% url 'menu' %}?category=sweets" class="cat-item d-block"><span class="icon">🍬</span><span>Sweets</span></a></div>
+            <div class="col"><a href="{% url 'menu' %}?category=beverages" class="cat-item d-block"><span class="icon">🥤</span><span>Beverages</span></a></div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+    <div class="container">
+        <div class="section-title">
+            <h2>Why Choose Gwalia?</h2>
+            <p>We blend tradition with modern quality for an unforgettable experience</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="feature-card">
+                    <div class="feature-icon">🌿</div>
+                    <h5>100% Pure Ingredients</h5>
+                    <p style="color:#888;font-size:0.9rem">No artificial flavors. Pure ghee, fresh milk, authentic spices.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h5>Fast Delivery</h5>
+                    <p style="color:#888;font-size:0.9rem">Hot and fresh food delivered to your doorstep within 45 mins.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍🍳</div>
+                    <h5>Master Chefs</h5>
+                    <p style="color:#888;font-size:0.9rem">Experienced chefs who have perfected recipes over 25 years.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h5>Award Winning</h5>
+                    <p style="color:#888;font-size:0.9rem">Best Restaurant in Himatnagar — awarded 5 years running.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED DISHES -->
+<section class="featured-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Our Signature Dishes</h2>
+            <p>Handpicked fan favorites that keep our customers coming back</p>
+        </div>
+        {% if featured %}
+        <div class="row g-4">
+            {% for item in featured %}
+            <div class="col-md-4 col-sm-6">
+                <div class="food-card">
+                    <div style="overflow:hidden;position:relative">
+                        <img src="{{ item.get_image }}" alt="{{ item.name }}" class="card-img">
+                        <div style="position:absolute;top:15px;left:15px">
+                            <span class="badge" style="background:{% if item.is_veg %}var(--green){% else %}var(--maroon){% endif %};padding:5px 10px;border-radius:20px;font-size:0.75rem">
+                                {% if item.is_veg %}🟢 Veg{% else %}🔴 Non-Veg{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <p style="color:var(--saffron);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">{{ item.get_category_display }}</p>
+                        <h5 style="font-weight:700;margin-bottom:8px">{{ item.name }}</h5>
+                        <p style="color:#888;font-size:0.88rem;margin-bottom:15px;line-height:1.5">{{ item.description|truncatechars:80 }}</p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="price-tag">₹{{ item.price }}</span>
+                            <button onclick="addToCart({{ item.id }}, '{{ item.name }}')" class="btn btn-saffron btn-sm" style="padding:8px 20px">
+                                <i class="fas fa-plus me-1"></i>Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Sample dishes when no DB data -->
+        <div class="row g-4">
+            {% for dish in "123456" %}
+            <div class="col-md-4 col-sm-6">
+                <div class="food-card">
+                    <div style="overflow:hidden;position:relative">
+                        {% if forloop.counter == 1 %}
+                        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&q=80" alt="Jalebi" class="card-img">
+                        {% elif forloop.counter == 2 %}
+                        <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500&q=80" alt="Biryani" class="card-img">
+                        {% elif forloop.counter == 3 %}
+                        <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=500&q=80" alt="Dal Makhani" class="card-img">
+                        {% elif forloop.counter == 4 %}
+                        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" alt="Paneer" class="card-img">
+                        {% elif forloop.counter == 5 %}
+                        <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=500&q=80" alt="Lassi" class="card-img">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500&q=80" alt="Naan" class="card-img">
+                        {% endif %}
+                        <div style="position:absolute;top:15px;left:15px">
+                            <span class="badge" style="background:var(--green);padding:5px 10px;border-radius:20px;font-size:0.75rem">🟢 Veg</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <p style="color:var(--saffron);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">
+                            {% if forloop.counter == 1 %}Sweets{% elif forloop.counter == 2 %}Rice{% elif forloop.counter == 3 %}Main Course{% elif forloop.counter == 4 %}Main Course{% elif forloop.counter == 5 %}Beverages{% else %}Breads{% endif %}
+                        </p>
+                        <h5 style="font-weight:700;margin-bottom:8px">
+                            {% if forloop.counter == 1 %}Crispy Jalebi{% elif forloop.counter == 2 %}Veg Biryani{% elif forloop.counter == 3 %}Dal Makhani{% elif forloop.counter == 4 %}Paneer Butter Masala{% elif forloop.counter == 5 %}Mango Lassi{% else %}Garlic Naan{% endif %}
+                        </h5>
+                        <p style="color:#888;font-size:0.88rem;margin-bottom:15px;line-height:1.5">
+                            {% if forloop.counter == 1 %}Crispy spiral sweets soaked in sugar syrup, made fresh daily{% elif forloop.counter == 2 %}Fragrant basmati rice with vegetables and aromatic spices{% elif forloop.counter == 3 %}Slow-cooked black lentils in rich tomato gravy{% elif forloop.counter == 4 %}Fresh cottage cheese in buttery tomato sauce{% elif forloop.counter == 5 %}Thick, creamy mango yogurt drink, chilled perfectly{% else %}Soft naan with garlic butter topping, baked in tandoor{% endif %}
+                        </p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="price-tag">₹{% if forloop.counter == 1 %}30{% elif forloop.counter == 2 %}180{% elif forloop.counter == 3 %}160{% elif forloop.counter == 4 %}200{% elif forloop.counter == 5 %}80{% else %}50{% endif %}</span>
+                            <a href="{% url 'menu' %}" class="btn btn-saffron btn-sm" style="padding:8px 20px"><i class="fas fa-plus me-1"></i>Add</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="text-center mt-5">
+            <a href="{% url 'menu' %}" class="btn-saffron btn btn-lg">View Full Menu <i class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>What Our Customers Say</h2>
+            <p style="color:rgba(255,255,255,0.6)">Thousands of happy customers, one shared love — Gwalia's food</p>
+        </div>
+        <div class="row g-4">
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="col-md-4">
+                    <div class="review-card">
+                        <div class="stars mb-2">{% for i in "12345" %}{% if forloop.counter <= review.rating %}⭐{% endif %}{% endfor %}</div>
+                        <p class="review-text mb-3">"{{ review.comment }}"</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="reviewer-avatar">{{ review.user.first_name|first|default:review.user.username|first|upper }}</div>
+                            <div>
+                                <div class="reviewer-name">{{ review.user.first_name|default:review.user.username }}</div>
+                                <div style="color:rgba(255,255,255,0.5);font-size:0.8rem">{{ review.created_at|date:"M d, Y" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            {% for r in "123456" %}
+            <div class="col-md-4">
+                <div class="review-card">
+                    <div class="stars mb-2">⭐⭐⭐⭐⭐</div>
+                    <p class="review-text mb-3">
+                        {% if forloop.counter == 1 %}"The jalebis here are absolutely divine! Fresh, crispy and perfectly sweet. My family visits every Sunday!"
+                        {% elif forloop.counter == 2 %}"Best biryani in all of Himatnagar! The aroma alone is worth the visit. Highly recommended!"
+                        {% elif forloop.counter == 3 %}"The dal makhani is slow-cooked to perfection. Tastes like home-cooked food but even better!"
+                        {% elif forloop.counter == 4 %}"Ordered for our wedding function. 500 guests were amazed. Professional service and amazing taste!"
+                        {% elif forloop.counter == 5 %}"Their sweets are pure ghee quality. No compromise on ingredients. Gwalia is our family's favorite!"
+                        {% else %}"Fast delivery, hot food, and amazing packaging. The paneer butter masala was restaurant quality!"{% endif %}
+                    </p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="reviewer-avatar">
+                            {% if forloop.counter == 1 %}R{% elif forloop.counter == 2 %}P{% elif forloop.counter == 3 %}M{% elif forloop.counter == 4 %}S{% elif forloop.counter == 5 %}A{% else %}D{% endif %}
+                        </div>
+                        <div>
+                            <div class="reviewer-name">
+                                {% if forloop.counter == 1 %}Ramesh Patel{% elif forloop.counter == 2 %}Priya Shah{% elif forloop.counter == 3 %}Mehul Joshi{% elif forloop.counter == 4 %}Sunita Desai{% elif forloop.counter == 5 %}Ajay Panchal{% else %}Deepa Modi{% endif %}
+                            </div>
+                            <div style="color:rgba(255,255,255,0.5);font-size:0.8rem">Verified Customer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Order Your Favorite?</h2>
+        <p>Place your order now and get it delivered hot & fresh to your door</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{% url 'menu' %}" class="btn-white">🍽️ Browse Menu</a>
+            <a href="https://wa.me/919876543210" target="_blank" style="background:transparent;color:white;border:2px solid white;padding:14px 40px;border-radius:30px;font-weight:700;text-decoration:none;display:inline-block;transition:all 0.3s">
+                <i class="fab fa-whatsapp me-2"></i>WhatsApp Order
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- REVIEW FORM -->
+<section class="review-form-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="section-title"><h2>Share Your Experience</h2><p>We'd love to hear what you think!</p></div>
+                {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'submit_review' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Your Rating</label>
+                        <div class="d-flex gap-2">
+                            {% for i in "12345" %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" value="{{ forloop.counter }}" id="star{{ forloop.counter }}" {% if forloop.counter == 5 %}checked{% endif %}>
+                                <label class="form-check-label" for="star{{ forloop.counter }}">{{ forloop.counter }}⭐</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <textarea class="form-control" name="comment" rows="4" placeholder="Tell us about your experience..." required style="border-radius:12px"></textarea>
+                    </div>
+                    <button type="submit" class="btn-saffron btn w-100">Submit Review</button>
+                </form>
+                {% else %}
+                <div class="text-center p-4" style="background:white;border-radius:20px;box-shadow:0 5px 20px rgba(0,0,0,0.08)">
+                    <i class="fas fa-user-circle fs-1 mb-3" style="color:var(--saffron)"></i>
+                    <p>Please login to share your review</p>
+                    <a href="{% url 'login' %}" class="btn-saffron btn">Login Now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

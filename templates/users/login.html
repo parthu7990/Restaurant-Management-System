@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Login - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.auth-section { min-height: 85vh; display: flex; align-items: center; padding: 60px 0; background: linear-gradient(135deg, #FFF8F0 0%, #FFE8CC 100%); }
+.auth-card { background: white; border-radius: 24px; padding: 45px 40px; box-shadow: 0 15px 50px rgba(255,107,0,0.15); max-width: 460px; width: 100%; }
+.auth-logo { text-align: center; margin-bottom: 30px; }
+.auth-logo h2 { font-size: 1.8rem; font-weight: 900; color: var(--dark); }
+.auth-logo span { color: var(--saffron); }
+.form-control { border-radius: 12px; border: 2px solid #e8e8e8; padding: 13px 16px; font-size: 0.95rem; transition: all 0.3s; }
+.form-control:focus { border-color: var(--saffron); box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+.input-group-text { border-radius: 0 12px 12px 0; border: 2px solid #e8e8e8; border-left: 0; background: white; color: #aaa; cursor: pointer; }
+.auth-divider { text-align: center; position: relative; margin: 25px 0; }
+.auth-divider::before { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:#e8e8e8; }
+.auth-divider span { background:white; padding:0 15px; color:#aaa; font-size:0.85rem; position:relative; }
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="d-flex justify-content-center">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <div style="font-size:2.5rem;margin-bottom:10px">🪔</div>
+                    <h2>Welcome <span>Back!</span></h2>
+                    <p style="color:#888;font-size:0.9rem;margin-top:5px">Sign in to continue your foodie journey</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-600" style="font-size:0.9rem">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="border-radius:12px 0 0 12px;border-right:0"><i class="fas fa-user" style="color:var(--saffron)"></i></span>
+                            <input type="text" class="form-control" name="username" placeholder="Enter your username" required style="border-radius:0 12px 12px 0;border-left:0">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-600" style="font-size:0.9rem">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="border-radius:12px 0 0 12px;border-right:0"><i class="fas fa-lock" style="color:var(--saffron)"></i></span>
+                            <input type="password" class="form-control" name="password" id="passField" placeholder="Enter your password" required style="border-radius:0 12px 12px 0;border-left:0;border-right:0">
+                            <span class="input-group-text" onclick="togglePass()"><i class="fas fa-eye" id="eyeIcon"></i></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-saffron btn w-100" style="font-size:1rem;padding:14px">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </button>
+                </form>
+
+                <div class="auth-divider"><span>New to Gwalia?</span></div>
+                <a href="{% url 'signup' %}" class="btn-outline-saffron d-block text-center w-100" style="padding:13px">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </a>
+
+                <div class="text-center mt-4" style="font-size:0.82rem;color:#aaa">
+                    <i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>Your data is secure and encrypted
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePass() {
+    const f = document.getElementById('passField');
+    const i = document.getElementById('eyeIcon');
+    f.type = f.type === 'password' ? 'text' : 'password';
+    i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+</script>
+{% endblock %}

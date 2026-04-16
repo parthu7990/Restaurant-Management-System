@@ -1,0 +1,128 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Reviews{% endblock %}
+{% block page_title %}⭐ Review Management{% endblock %}
+{% block breadcrumb %}Reviews → Moderate{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(0,200,83,.15)">✅</div>
+                <div><div class="stat-value" style="font-size:1.5rem">{{ total_approved }}</div><div class="stat-label">Approved</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(255,214,0,.15)">⏳</div>
+                <div><div class="stat-value" style="font-size:1.5rem">{{ total_pending }}</div><div class="stat-label">Pending Approval</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(255,107,0,.15)">⭐</div>
+                <div><div class="stat-value" style="font-size:1.5rem">{{ reviews|length }}</div><div class="stat-label">Total Reviews</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-tabs">
+    <a href="{% url 'admin_reviews' %}" class="filter-tab {% if not active_status %}active{% endif %}">All Reviews</a>
+    <a href="?status=pending" class="filter-tab {% if active_status == 'pending' %}active{% endif %}">⏳ Pending ({{ total_pending }})</a>
+    <a href="?status=approved" class="filter-tab {% if active_status == 'approved' %}active{% endif %}">✅ Approved ({{ total_approved }})</a>
+</div>
+
+<form method="POST" action="{% url 'admin_review_bulk' %}">
+    {% csrf_token %}
+    <input type="hidden" name="selected_ids" id="bulkIds">
+
+    <div class="bulk-bar" id="bulkBar">
+        <span style="font-size:.82rem;color:var(--gold);font-weight:600"><span id="bulkCount">0</span> selected</span>
+        <select name="bulk_action" class="a-input" style="width:200px;padding:6px 10px;font-size:.78rem">
+            <option value="">— Bulk Action —</option>
+            <option value="approve">✅ Approve All Selected</option>
+            <option value="unapprove">⏳ Unapprove Selected</option>
+            <option value="delete">🗑️ Delete Selected</option>
+        </select>
+        <button type="submit" class="btn-sm-a btn-warn" onclick="return confirm('Apply bulk action?')">Apply</button>
+        <button type="button" onclick="clearBulk()" class="btn-sm-a btn-del">✕ Clear</button>
+    </div>
+
+    <div class="card-admin">
+        <div class="scrollable">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th class="cb-col"><input type="checkbox" id="selectAll"></th>
+                        <th>Customer</th>
+                        <th>Rating</th>
+                        <th>Review</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reviews %}
+                    <tr>
+                        <td class="cb-col"><input type="checkbox" class="row-check" value="{{ r.pk }}"></td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0">
+                                    {{ r.user.first_name|first|default:r.user.username|first|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;color:white;font-size:.84rem">{{ r.user.first_name|default:r.user.username }}</div>
+                                    <div style="color:var(--muted);font-size:.72rem">@{{ r.user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="color:#FFD600;font-size:.9rem;letter-spacing:1px">
+                                {% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}<span style="color:var(--muted)">☆</span>{% endif %}{% endfor %}
+                            </div>
+                            <div style="font-size:.72rem;color:var(--muted)">{{ r.rating }}/5</div>
+                        </td>
+                        <td style="max-width:300px">
+                            <div style="color:var(--text);font-size:.83rem;line-height:1.5">{{ r.comment }}</div>
+                        </td>
+                        <td>
+                            <span class="badge-a {% if r.approved %}b-success{% else %}b-warning{% endif %}">
+                                {% if r.approved %}✅ Approved{% else %}⏳ Pending{% endif %}
+                            </span>
+                        </td>
+                        <td style="color:var(--muted);font-size:.76rem;white-space:nowrap">{{ r.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'admin_review_approve' r.pk %}" class="btn-sm-a {% if r.approved %}btn-warn{% else %}btn-ok{% endif %}">
+                                    {% if r.approved %}<i class="fas fa-times"></i> Unapprove{% else %}<i class="fas fa-check"></i> Approve{% endif %}
+                                </a>
+                                <a href="{% url 'admin_review_delete' r.pk %}" class="btn-sm-a btn-del" onclick="return confirmDel('Delete this review?')"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px">No reviews found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function clearBulk(){
+    document.querySelectorAll('.row-check').forEach(c=>c.checked=false);
+    document.getElementById('selectAll').checked=false;
+    document.getElementById('bulkBar').classList.remove('visible');
+}
+</script>
+{% endblock %}

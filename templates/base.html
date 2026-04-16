@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gwalia Sweets & Restaurant{% endblock %}</title>
+    <meta name="description" content="Authentic Indian Sweets & Restaurant in Himatnagar, Gujarat">
+    {% load static %}
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF6B00;
+            --gold: #FFA500;
+            --cream: #FFF8F0;
+            --dark: #1A1A2E;
+            --maroon: #8B0000;
+            --green: #2E7D32;
+            --text-dark: #2D2D2D;
+            --shadow: 0 8px 32px rgba(255,107,0,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--text-dark); }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        .navbar { background: rgba(26,26,46,0.97); backdrop-filter: blur(20px); padding: 15px 0; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--saffron); }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--gold) !important; letter-spacing: 1px; }
+        .navbar-brand span { color: var(--saffron); }
+        .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; margin: 0 3px; transition: color 0.3s; padding: 8px 12px !important; border-radius: 6px; }
+        .nav-link:hover, .nav-link.active { color: var(--gold) !important; background: rgba(255,165,0,0.1); }
+        .cart-btn { background: var(--saffron) !important; color: white !important; border-radius: 25px !important; padding: 8px 20px !important; font-weight: 600; }
+        .cart-btn:hover { background: var(--gold) !important; transform: translateY(-2px); }
+        .cart-badge { background: white; color: var(--saffron); border-radius: 50%; padding: 1px 7px; font-size: 0.75rem; font-weight: 700; }
+
+        .btn-saffron { background: linear-gradient(135deg, var(--saffron), var(--gold)); color: white; border: none; padding: 12px 30px; border-radius: 30px; font-weight: 600; font-size: 0.95rem; transition: all 0.3s; box-shadow: 0 4px 15px rgba(255,107,0,0.4); }
+        .btn-saffron:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255,107,0,0.5); color: white; }
+        .btn-outline-saffron { border: 2px solid var(--saffron); color: var(--saffron); background: transparent; padding: 10px 28px; border-radius: 30px; font-weight: 600; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .btn-outline-saffron:hover { background: var(--saffron); color: white; }
+
+        .section-title { text-align: center; margin-bottom: 50px; }
+        .section-title h2 { font-size: 2.5rem; font-weight: 700; color: var(--dark); position: relative; display: inline-block; }
+        .section-title h2::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; background: linear-gradient(90deg, var(--saffron), var(--gold)); border-radius: 2px; }
+        .section-title p { color: #666; margin-top: 20px; font-size: 1.05rem; }
+
+        .food-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.35s; border: none; height: 100%; }
+        .food-card:hover { transform: translateY(-10px); box-shadow: var(--shadow); }
+        .food-card .card-img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.4s; }
+        .food-card:hover .card-img { transform: scale(1.06); }
+        .veg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; }
+        .veg-dot.veg { background: var(--green); }
+        .veg-dot.nonveg { background: var(--maroon); }
+
+        footer { background: var(--dark); color: rgba(255,255,255,0.8); padding: 50px 0 25px; margin-top: 60px; }
+        footer h5 { color: var(--gold); font-family: 'Playfair Display', serif; margin-bottom: 20px; }
+        footer a { color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.3s; }
+        footer a:hover { color: var(--gold); }
+
+        .toast-container { position: fixed; top: 80px; right: 20px; z-index: 9999; }
+        .toast { min-width: 280px; border-radius: 12px; }
+
+        .whatsapp-btn { position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; text-decoration: none; box-shadow: 0 4px 20px rgba(37,211,102,0.5); z-index: 999; transition: all 0.3s; }
+        .whatsapp-btn:hover { transform: scale(1.1); color: white; }
+
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 9998; display: none; align-items: center; justify-content: center; flex-direction: column; }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-border" role="status" style="color:var(--saffron);width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted fw-500">Please wait...</p>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">🪔 Gwalia <span>Sweets</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'menu' %}active{% endif %}" href="{% url 'menu' %}">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}"><i class="fas fa-user me-1"></i>{{ user.first_name|default:user.username }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'signup' %}">Sign Up</a></li>
+                    {% endif %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link cart-btn" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-bag me-1"></i>Cart
+                            <span class="cart-badge ms-1" id="cartCount">{{ cart_count }}</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container mt-2">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <a href="https://wa.me/919876543210?text=Hello%20Gwalia%20Sweets!" class="whatsapp-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>🪔 Gwalia Sweets & Restaurant</h5>
+                    <p style="font-size:0.9rem">Serving authentic Indian sweets and delicacies since decades. Made with love, served with tradition.</p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="fs-5"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'home' %}"><i class="fas fa-chevron-right me-2" style="color:var(--saffron);font-size:0.75rem"></i>Home</a></li>
+                        <li class="mb-2"><a href="{% url 'menu' %}"><i class="fas fa-chevron-right me-2" style="color:var(--saffron);font-size:0.75rem"></i>Menu</a></li>
+                        <li class="mb-2"><a href="{% url 'cart' %}"><i class="fas fa-chevron-right me-2" style="color:var(--saffron);font-size:0.75rem"></i>Cart</a></li>
+                        <li class="mb-2"><a href="{% url 'contact' %}"><i class="fas fa-chevron-right me-2" style="color:var(--saffron);font-size:0.75rem"></i>Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="fas fa-map-marker-alt me-2" style="color:var(--saffron)"></i>Main Road, Himatnagar, Gujarat - 383001</p>
+                    <p class="mt-2"><i class="fas fa-phone me-2" style="color:var(--saffron)"></i>+91 98765 43210</p>
+                    <p class="mt-2"><i class="fas fa-clock me-2" style="color:var(--saffron)"></i>Open: 8:00 AM – 10:00 PM</p>
+                </div>
+            </div>
+            <hr style="border-color:rgba(255,255,255,0.1)">
+            <p class="text-center mb-0" style="font-size:0.85rem">© 2024 Gwalia Sweets & Restaurant. Made with <span style="color:var(--saffron)">❤</span> in Himatnagar, Gujarat.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(msg, type='success') {
+            const bg = type === 'success' ? '#2E7D32' : '#c62828';
+            const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+            const el = document.createElement('div');
+            el.className = 'toast show mb-2';
+            el.style.cssText = `background:${bg};color:white;border:none;border-radius:12px`;
+            el.innerHTML = `<div class="toast-body d-flex align-items-center gap-2"><i class="fas fa-${icon}"></i> ${msg}</div>`;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+        function addToCart(itemId, itemName) {
+            fetch('{% url "add_to_cart" %}', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+                body: JSON.stringify({item_id: itemId, quantity: 1})
+            }).then(r=>r.json()).then(d=>{
+                if(d.success) { document.getElementById('cartCount').textContent = d.cart_count; showToast(`${itemName} added to cart! 🛒`); }
+            });
+        }
+        function getCookie(name) {
+            let c = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return c?c.pop():'';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(()=>{ document.getElementById('loadingOverlay').style.display='none'; }, 300);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

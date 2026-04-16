@@ -1,0 +1,142 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Menu Management{% endblock %}
+{% block page_title %}🍽️ Menu Management{% endblock %}
+{% block breadcrumb %}Menu → All Items{% endblock %}
+
+{% block extra_css %}
+.menu-img-wrap { position:relative; display:inline-block; }
+.menu-img-wrap:hover .img-overlay { opacity:1; }
+.img-overlay { position:absolute; inset:0; background:rgba(0,0,0,.5); border-radius:9px; display:flex; align-items:center; justify-content:center; opacity:0; transition:.2s; }
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <h5 style="color:white;margin:0">Menu Items</h5>
+        <small style="color:var(--muted)">{{ items|length }} item(s) shown</small>
+    </div>
+    <a href="{% url 'admin_menu_add' %}" class="btn-primary-a"><i class="fas fa-plus"></i> Add New Dish</a>
+</div>
+
+<!-- Category filter tabs -->
+<div class="filter-tabs">
+    <a href="{% url 'admin_menu' %}" class="filter-tab {% if not active_cat %}active{% endif %}">All</a>
+    {% for k,n in categories %}
+    <a href="?cat={{ k }}" class="filter-tab {% if active_cat == k %}active{% endif %}">
+        {% if k == 'main_course' %}🍛{% elif k == 'breads' %}🫓{% elif k == 'rice' %}🍚{% elif k == 'snacks' %}🥙{% elif k == 'sweets' %}🍬{% else %}🥤{% endif %} {{ n }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Search -->
+<form method="GET" class="mb-3">
+    {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+    <div class="search-bar" style="max-width:340px">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ search }}" class="a-input" placeholder="Search dish name..." style="padding-left:34px">
+    </div>
+</form>
+
+<!-- Bulk form -->
+<form method="POST" action="{% url 'admin_menu_bulk' %}" id="bulkForm">
+    {% csrf_token %}
+    <input type="hidden" name="selected_ids" id="bulkIds">
+
+    <div class="bulk-bar" id="bulkBar">
+        <span style="font-size:.82rem;color:var(--gold);font-weight:600"><span id="bulkCount">0</span> selected</span>
+        <select name="bulk_action" class="a-input" style="width:190px;padding:6px 10px;font-size:.78rem">
+            <option value="">— Bulk Action —</option>
+            <option value="enable">✅ Enable Selected</option>
+            <option value="disable">⛔ Disable Selected</option>
+            <option value="feature">⭐ Mark Featured</option>
+            <option value="unfeature">Remove Featured</option>
+            <option value="delete">🗑️ Delete Selected</option>
+        </select>
+        <button type="submit" class="btn-sm-a btn-warn" onclick="return bulkConfirm()">Apply</button>
+        <button type="button" onclick="clearSel()" class="btn-sm-a btn-del">✕ Clear</button>
+    </div>
+
+    <div class="card-admin">
+        <div class="scrollable">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th class="cb-col"><input type="checkbox" id="selectAll"></th>
+                        <th>Dish</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Type</th>
+                        <th>Available</th>
+                        <th>Featured</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td class="cb-col"><input type="checkbox" class="row-check" value="{{ item.pk }}"></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="menu-img-wrap">
+                                    <img src="{{ item.get_image }}" class="item-thumb" onerror="this.src='https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=100'">
+                                    <div class="img-overlay"><a href="{% url 'admin_menu_edit' item.pk %}" style="color:white;font-size:.8rem"><i class="fas fa-edit"></i></a></div>
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;color:white;font-size:.85rem">{{ item.name }}</div>
+                                    <div style="color:var(--muted);font-size:.72rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ item.description }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-a b-info">{{ item.get_category_display }}</span></td>
+                        <td style="font-weight:700;color:var(--saffron)">₹{{ item.price }}</td>
+                        <td>
+                            <span class="badge-a {% if item.is_veg %}b-success{% else %}b-danger{% endif %}">
+                                {% if item.is_veg %}🟢 Veg{% else %}🔴 Non-Veg{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <label class="toggle-switch" title="Toggle availability">
+                                <input type="checkbox" {% if item.is_available %}checked{% endif %} onchange="ajaxToggle({{ item.pk }},'is_available',this)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </td>
+                        <td>
+                            <label class="toggle-switch" title="Toggle featured">
+                                <input type="checkbox" {% if item.is_featured %}checked{% endif %} onchange="ajaxToggle({{ item.pk }},'is_featured',this)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'admin_menu_edit' item.pk %}" class="btn-sm-a btn-edit"><i class="fas fa-edit"></i> Edit</a>
+                                <a href="{% url 'admin_menu_delete' item.pk %}" class="btn-sm-a btn-del" onclick="return confirmDel('Delete {{ item.name }}?')"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px">
+                        No items found. <a href="{% url 'admin_menu_add' %}" style="color:var(--saffron)">Add your first dish →</a>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function bulkConfirm(){
+    const a=document.querySelector('select[name=bulk_action]').value;
+    if(!a){alert('Select a bulk action.');return true;}
+    if(a==='delete') return confirm('Delete all selected? Cannot be undone!');
+    return true;
+}
+function clearSel(){
+    document.querySelectorAll('.row-check').forEach(c=>c.checked=false);
+    document.getElementById('selectAll').checked=true;
+    document.getElementById('bulkBar').classList.remove('visible');
+}
+</script>
+{% endblock %}

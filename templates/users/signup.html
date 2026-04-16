@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.auth-section { min-height: 90vh; display: flex; align-items: center; padding: 60px 0; background: linear-gradient(135deg, #FFF8F0 0%, #FFE8CC 100%); }
+.auth-card { background: white; border-radius: 24px; padding: 45px 40px; box-shadow: 0 15px 50px rgba(255,107,0,0.15); max-width: 550px; width: 100%; }
+.form-control { border-radius: 12px; border: 2px solid #e8e8e8; padding: 12px 16px; font-size: 0.9rem; transition: all 0.3s; }
+.form-control:focus { border-color: var(--saffron); box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+.step-indicator { display: flex; gap: 8px; margin-bottom: 30px; }
+.step { flex: 1; height: 4px; border-radius: 2px; background: #e8e8e8; transition: background 0.3s; }
+.step.active { background: linear-gradient(90deg, var(--saffron), var(--gold)); }
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="d-flex justify-content-center">
+            <div class="auth-card">
+                <div class="text-center mb-4">
+                    <div style="font-size:2.5rem;margin-bottom:10px">🎉</div>
+                    <h2 style="font-weight:900;color:var(--dark)">Join <span style="color:var(--saffron)">Gwalia</span></h2>
+                    <p style="color:#888;font-size:0.9rem">Create your account to start ordering</p>
+                </div>
+
+                <form method="POST" id="signupForm">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600" style="font-size:0.88rem">First Name *</label>
+                            <input type="text" class="form-control" name="first_name" placeholder="Ramesh" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Last Name</label>
+                            <input type="text" class="form-control" name="last_name" placeholder="Patel">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Username *</label>
+                            <input type="text" class="form-control" name="username" placeholder="ramesh_patel" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Email</label>
+                            <input type="email" class="form-control" name="email" placeholder="ramesh@gmail.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Password *</label>
+                            <input type="password" class="form-control" name="password1" id="p1" placeholder="Min. 6 characters" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600" style="font-size:0.88rem">Confirm Password *</label>
+                            <input type="password" class="form-control" name="password2" id="p2" placeholder="Repeat password" required>
+                        </div>
+                        <div class="col-12">
+                            <div id="passStrength" style="height:4px;border-radius:2px;background:#e8e8e8;margin-top:-5px;transition:all 0.3s"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-saffron btn w-100 mt-4" style="font-size:1rem;padding:14px">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <span style="color:#888;font-size:0.9rem">Already have an account? </span>
+                    <a href="{% url 'login' %}" style="color:var(--saffron);font-weight:700;text-decoration:none">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('p1').addEventListener('input', function() {
+    const val = this.value;
+    const bar = document.getElementById('passStrength');
+    let width = 0, color = '#e8e8e8';
+    if(val.length >= 4) { width = 33; color = '#f44336'; }
+    if(val.length >= 7) { width = 66; color = '#FF9800'; }
+    if(val.length >= 10 && /[A-Z]/.test(val) && /[0-9]/.test(val)) { width = 100; color = '#4CAF50'; }
+    bar.style.width = width + '%'; bar.style.background = color;
+});
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+    if(document.getElementById('p1').value !== document.getElementById('p2').value) {
+        e.preventDefault(); showToast('Passwords do not match!', 'error');
+    }
+});
+</script>
+{% endblock %}

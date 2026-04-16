@@ -1,0 +1,69 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}💳 Payment Tracking{% endblock %}
+{% block breadcrumb %}Payments{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(0,200,83,.15)">💰</div>
+                <div><div class="stat-value" style="font-size:1.4rem">₹{{ total_success|floatformat:0 }}</div><div class="stat-label">Total Collected</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(255,23,68,.15)">❌</div>
+                <div><div class="stat-value" style="font-size:1.4rem">{{ total_failed }}</div><div class="stat-label">Failed Payments</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:rgba(255,214,0,.15)">⏳</div>
+                <div><div class="stat-value" style="font-size:1.4rem">{{ total_pending }}</div><div class="stat-label">Pending</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-tabs">
+    <a href="{% url 'admin_payments' %}" class="filter-tab {% if not active_status %}active{% endif %}">All</a>
+    <a href="?status=success" class="filter-tab {% if active_status == 'success' %}active{% endif %}">✅ Success</a>
+    <a href="?status=failed" class="filter-tab {% if active_status == 'failed' %}active{% endif %}">❌ Failed</a>
+    <a href="?status=pending" class="filter-tab {% if active_status == 'pending' %}active{% endif %}">⏳ Pending</a>
+</div>
+
+<div class="card-admin">
+    <div class="scrollable">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Order</th><th>Customer</th><th>Amount</th><th>Razorpay Order ID</th><th>Payment ID</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td><a href="{% url 'admin_order_detail' p.order.pk %}" style="color:var(--gold);font-weight:700;text-decoration:none">#GWL{{ p.order.id|stringformat:"04d" }}</a></td>
+                    <td style="color:white;font-weight:500">{{ p.order.customer_name }}</td>
+                    <td style="font-weight:800;color:var(--saffron)">₹{{ p.amount }}</td>
+                    <td style="font-size:.73rem;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis">{{ p.razorpay_order_id|default:"—" }}</td>
+                    <td style="font-size:.73rem;color:var(--info);max-width:140px;overflow:hidden;text-overflow:ellipsis">{{ p.razorpay_payment_id|default:"—" }}</td>
+                    <td>
+                        <span class="badge-a {% if p.status == 'success' %}b-success{% elif p.status == 'failed' %}b-danger{% else %}b-warning{% endif %}">
+                            {{ p.status|capfirst }}
+                        </span>
+                    </td>
+                    <td style="color:var(--muted);font-size:.76rem;white-space:nowrap">{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px">No payment records yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed - Gwalia Sweets{% endblock %}
+
+{% block extra_css %}
+.confirm-section { min-height: 80vh; display: flex; align-items: center; padding: 60px 0; }
+.confirm-card { background: white; border-radius: 24px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); text-align: center; max-width: 650px; margin: 0 auto; }
+.success-icon { width: 90px; height: 90px; background: linear-gradient(135deg, #2E7D32, #43A047); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; font-size: 2.5rem; animation: popIn 0.5s ease; }
+@keyframes popIn { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+.order-id-badge { background: var(--cream); border: 2px dashed var(--saffron); border-radius: 12px; padding: 15px 25px; display: inline-block; margin: 20px 0; }
+.order-items-list { background: var(--cream); border-radius: 16px; padding: 20px; margin: 20px 0; text-align: left; }
+.status-badge { padding: 6px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+{% endblock %}
+
+{% block content %}
+<section class="confirm-section">
+    <div class="container">
+        <div class="confirm-card">
+            <div class="success-icon">✅</div>
+            <h2 style="color:#2E7D32;font-weight:800">Order Placed Successfully!</h2>
+            <p style="color:#666;margin-top:10px">Thank you for your order! We're preparing your delicious food.</p>
+
+            <div class="order-id-badge">
+                <p style="margin:0;color:#888;font-size:0.85rem">Order ID</p>
+                <h4 style="margin:0;color:var(--saffron);font-weight:800">#GWL{{ order.id|stringformat:"04d" }}</h4>
+            </div>
+
+            <div class="row g-3 mt-2 text-start">
+                <div class="col-6">
+                    <p style="color:#888;font-size:0.8rem;margin-bottom:3px">Customer</p>
+                    <p style="font-weight:600;margin:0">{{ order.customer_name }}</p>
+                </div>
+                <div class="col-6">
+                    <p style="color:#888;font-size:0.8rem;margin-bottom:3px">Phone</p>
+                    <p style="font-weight:600;margin:0">{{ order.phone }}</p>
+                </div>
+                <div class="col-6">
+                    <p style="color:#888;font-size:0.8rem;margin-bottom:3px">Payment</p>
+                    <span class="status-badge" style="background:{% if order.payment_status == 'paid' %}#E8F5E9;color:#2E7D32{% else %}#FFF3E0;color:#E65100{% endif %}">
+                        {{ order.payment_status|capfirst }}
+                    </span>
+                </div>
+                <div class="col-6">
+                    <p style="color:#888;font-size:0.8rem;margin-bottom:3px">Status</p>
+                    <span class="status-badge" style="background:#E3F2FD;color:#1565C0">{{ order.get_status_display }}</span>
+                </div>
+            </div>
+
+            <div class="order-items-list mt-3">
+                <h6 style="font-weight:700;margin-bottom:15px;color:var(--dark)">Your Items</h6>
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="{{ item.menu_item.get_image }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover">
+                        <span style="font-size:0.9rem;font-weight:500">{{ item.menu_item.name }} <span style="color:#888">×{{ item.quantity }}</span></span>
+                    </div>
+                    <span style="font-weight:700;color:var(--saffron)">₹{{ item.subtotal }}</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:2px solid #e0d5ca">
+                    <span style="font-weight:800;font-size:1rem">Total Paid</span>
+                    <span style="font-weight:800;color:var(--saffron);font-size:1.1rem">₹{{ order.total_price }}</span>
+                </div>
+            </div>
+
+            <div style="background:#FFF8E1;border-radius:12px;padding:15px;margin:20px 0;display:flex;align-items:center;gap:10px;text-align:left">
+                <span style="font-size:1.5rem">⏱️</span>
+                <div>
+                    <p style="font-weight:600;margin:0;font-size:0.9rem">Estimated Delivery Time</p>
+                    <p style="color:#E65100;margin:0;font-size:0.85rem">30–45 minutes</p>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+                <a href="{% url 'home' %}" class="btn-outline-saffron">🏠 Back to Home</a>
+                <a href="{% url 'menu' %}" class="btn-saffron btn">🍽️ Order More</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

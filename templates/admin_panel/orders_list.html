@@ -1,0 +1,105 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}📋 Order Management{% endblock %}
+{% block breadcrumb %}Orders → All{% endblock %}
+
+{% block content %}
+<!-- Status tabs with counts -->
+<div class="filter-tabs mb-3">
+    <a href="{% url 'admin_orders' %}" class="filter-tab {% if not active_status %}active{% endif %}">All ({{ counts.all }})</a>
+    <a href="?status=pending" class="filter-tab {% if active_status == 'pending' %}active{% endif %}">⏳ Pending ({{ counts.pending }})</a>
+    <a href="?status=paid" class="filter-tab {% if active_status == 'paid' %}active{% endif %}">💳 Paid ({{ counts.paid }})</a>
+    <a href="?status=preparing" class="filter-tab {% if active_status == 'preparing' %}active{% endif %}">👨‍🍳 Preparing ({{ counts.preparing }})</a>
+    <a href="?status=completed" class="filter-tab {% if active_status == 'completed' %}active{% endif %}">✅ Completed ({{ counts.completed }})</a>
+    <a href="?status=cancelled" class="filter-tab {% if active_status == 'cancelled' %}active{% endif %}">❌ Cancelled ({{ counts.cancelled }})</a>
+</div>
+
+<!-- Search + payment filter -->
+<form method="GET" class="d-flex gap-2 mb-4 flex-wrap">
+    {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+    <div class="search-bar" style="flex:1;max-width:300px">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ search }}" class="a-input" placeholder="Search customer, phone, order #..." style="padding-left:34px">
+    </div>
+    <select name="pay" class="a-input" style="width:160px">
+        <option value="">All Payments</option>
+        <option value="pending"  {% if payment_filter == 'pending'  %}selected{% endif %}>⏳ Pending</option>
+        <option value="paid"     {% if payment_filter == 'paid'     %}selected{% endif %}>💳 Paid</option>
+        <option value="failed"   {% if payment_filter == 'failed'   %}selected{% endif %}>❌ Failed</option>
+    </select>
+    <button type="submit" class="btn-sm-a btn-ok" style="padding:10px 16px">Filter</button>
+</form>
+
+<div class="card-admin">
+    <div class="card-admin-header">
+        <h6>{{ orders|length }} orders</h6>
+    </div>
+    <div class="scrollable">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin_order_detail' order.pk %}" style="color:var(--gold);font-weight:700;text-decoration:none">#GWL{{ order.id|stringformat:"04d" }}</a>
+                    </td>
+                    <td>
+                        <div style="font-weight:600;color:white">{{ order.customer_name }}</div>
+                        <div style="color:var(--muted);font-size:.74rem">📞 {{ order.phone }}</div>
+                        {% if order.email %}<div style="color:var(--muted);font-size:.72rem">✉ {{ order.email }}</div>{% endif %}
+                    </td>
+                    <td style="max-width:180px">
+                        {% for item in order.items.all %}
+                        <div style="font-size:.75rem;color:var(--muted)">{{ item.menu_item.name }} ×{{ item.quantity }}</div>
+                        {% endfor %}
+                    </td>
+                    <td style="font-weight:800;color:var(--saffron);font-size:.95rem">₹{{ order.total_price }}</td>
+                    <td>
+                        <span class="badge-a {% if order.payment_status == 'paid' %}b-success{% elif order.payment_status == 'failed' %}b-danger{% else %}b-warning{% endif %}">
+                            {% if order.payment_status == 'paid' %}✅{% elif order.payment_status == 'failed' %}❌{% else %}⏳{% endif %}
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <!-- Inline status update -->
+                        <form method="POST" action="{% url 'admin_order_status' order.pk %}">
+                            {% csrf_token %}
+                            <div class="d-flex gap-1 align-items-center">
+                                <select name="status" class="a-input" style="width:120px;padding:5px 8px;font-size:.76rem" onchange="this.form.submit()">
+                                    {% for st_key, st_name in statuses %}
+                                    <option value="{{ st_key }}" {% if order.status == st_key %}selected{% endif %}>{{ st_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </form>
+                    </td>
+                    <td style="color:var(--muted);font-size:.76rem;white-space:nowrap">
+                        {{ order.created_at|date:"d M Y" }}<br>
+                        <span style="color:var(--muted)">{{ order.created_at|date:"h:i A" }}</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'admin_order_detail' order.pk %}" class="btn-sm-a btn-edit" title="View Details"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'admin_order_delete' order.pk %}" class="btn-sm-a btn-del" onclick="return confirmDel('Delete order #{{ order.id }}?')" title="Delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px">No orders found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

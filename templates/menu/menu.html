@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Menu - Gwalia Sweets & Restaurant{% endblock %}
+
+{% block extra_css %}
+.menu-hero { background: linear-gradient(135deg, var(--dark) 0%, #2D1B00 100%); padding: 60px 0; text-align: center; position: relative; overflow: hidden; }
+.menu-hero::before { content:''; position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1547592166-23ac45744acd?w=1400&q=80') center/cover; opacity:0.15; }
+.menu-hero h1 { color:white; position:relative; font-size:3rem; }
+.menu-hero p { color:rgba(255,255,255,0.7); position:relative; }
+
+.filter-bar { background:white; padding:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.06); position:sticky; top:70px; z-index:99; }
+.filter-btn { border:2px solid #e0e0e0; background:white; color:#555; padding:8px 20px; border-radius:25px; font-size:0.875rem; font-weight:600; cursor:pointer; transition:all 0.3s; margin:3px; }
+.filter-btn:hover, .filter-btn.active { background:var(--saffron); border-color:var(--saffron); color:white; transform:translateY(-2px); }
+
+.search-box { position:relative; max-width:350px; }
+.search-box input { border-radius:25px; border:2px solid #e0e0e0; padding:10px 20px 10px 45px; font-size:0.9rem; width:100%; transition:all 0.3s; }
+.search-box input:focus { outline:none; border-color:var(--saffron); box-shadow:0 0 0 3px rgba(255,107,0,0.1); }
+.search-box i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#aaa; }
+
+.menu-grid { padding:50px 0; }
+.menu-card { background:white; border-radius:20px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.07); transition:all 0.3s; height:100%; cursor:pointer; }
+.menu-card:hover { transform:translateY(-8px); box-shadow:var(--shadow); }
+.menu-card-img { height:200px; width:100%; object-fit:cover; transition:transform 0.4s; }
+.menu-card:hover .menu-card-img { transform:scale(1.05); }
+.price-label { font-size:1.15rem; font-weight:700; color:var(--saffron); }
+.add-btn { background:linear-gradient(135deg, var(--saffron), var(--gold)); color:white; border:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; transition:all 0.3s; cursor:pointer; }
+.add-btn:hover { transform:scale(1.15); box-shadow:0 4px 15px rgba(255,107,0,0.4); }
+
+/* Modal */
+.modal-content { border-radius:20px; border:none; overflow:hidden; }
+.modal-img { width:100%; height:300px; object-fit:cover; }
+.modal-header { border:none; padding:20px 25px 0; }
+.modal-body { padding:20px 25px 25px; }
+
+#noResults { display:none; text-align:center; padding:60px 0; }
+{% endblock %}
+
+{% block content %}
+<section class="menu-hero">
+    <div class="container" style="position:relative;z-index:1">
+        <h1>🍽️ Our Menu</h1>
+        <p class="mt-2">Explore 100+ authentic dishes crafted with passion and tradition</p>
+    </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex flex-wrap gap-1">
+                <button class="filter-btn active" data-cat="">All</button>
+                {% for cat_key, cat_name in categories %}
+                <button class="filter-btn" data-cat="{{ cat_key }}">
+                    {% if cat_key == 'main_course' %}🍛{% elif cat_key == 'breads' %}🫓{% elif cat_key == 'rice' %}🍚{% elif cat_key == 'snacks' %}🥙{% elif cat_key == 'sweets' %}🍬{% else %}🥤{% endif %}
+                    {{ cat_name }}
+                </button>
+                {% endfor %}
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search dishes...">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MENU GRID -->
+<section class="menu-grid">
+    <div class="container">
+        <div id="menuGrid" class="row g-4">
+            {% for item in items %}
+            <div class="col-md-4 col-sm-6 menu-item" data-category="{{ item.category }}" data-name="{{ item.name|lower }}">
+                <div class="menu-card" onclick="showModal({{ item.id }}, '{{ item.name }}', '{{ item.price }}', '{{ item.description }}', '{{ item.get_image }}', {{ item.is_veg|yesno:'true,false' }}, '{{ item.get_category_display }}')">
+                    <div style="overflow:hidden;position:relative">
+                        <img src="{{ item.get_image }}" alt="{{ item.name }}" class="menu-card-img" onerror="this.src='https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400'">
+                        <div style="position:absolute;top:12px;left:12px">
+                            <span style="background:{% if item.is_veg %}var(--green){% else %}var(--maroon){% endif %};color:white;padding:3px 10px;border-radius:15px;font-size:0.75rem;font-weight:600">
+                                {% if item.is_veg %}🟢 Veg{% else %}🔴 Non-Veg{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <p style="color:var(--saffron);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">{{ item.get_category_display }}</p>
+                        <h6 style="font-weight:700;margin-bottom:5px;font-size:1rem">{{ item.name }}</h6>
+                        <p style="color:#888;font-size:0.82rem;margin-bottom:12px;line-height:1.4">{{ item.description|truncatechars:70 }}</p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="price-label">₹{{ item.price }}</span>
+                            <button class="add-btn" onclick="event.stopPropagation(); addToCart({{ item.id }}, '{{ item.name }}')">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Static menu items -->
+            {% for i in "12345678910111213141516171819202122232425262728293031323334" %}
+            {% endfor %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-utensils fs-1 mb-3" style="color:var(--saffron)"></i>
+                <h4>No items found</h4>
+                <p class="text-muted">Run the sample data command to populate menu items.</p>
+                <a href="{% url 'home' %}" class="btn-saffron btn mt-3">Go Back Home</a>
+            </div>
+            {% endfor %}
+        </div>
+        <div id="noResults">
+            <i class="fas fa-search fs-1 mb-3" style="color:#ccc"></i>
+            <h4 style="color:#888">No dishes found</h4>
+            <p style="color:#aaa">Try a different search or category</p>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal fade" id="itemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div style="position:relative">
+                <img id="modalImg" src="" alt="" class="modal-img">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="position:absolute;top:15px;right:15px;background:white;opacity:1;padding:8px;border-radius:50%"></button>
+                <span id="modalVegBadge" style="position:absolute;bottom:15px;left:15px;padding:5px 15px;border-radius:20px;color:white;font-size:0.85rem;font-weight:600"></span>
+            </div>
+            <div class="modal-body">
+                <p id="modalCat" style="color:var(--saffron);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px"></p>
+                <h3 id="modalName" style="font-weight:800;margin-bottom:10px"></h3>
+                <p id="modalDesc" style="color:#666;line-height:1.7;margin-bottom:20px"></p>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <span id="modalPrice" style="font-size:1.8rem;font-weight:800;color:var(--saffron)"></span>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <button onclick="changeQty(-1)" class="btn btn-outline-secondary btn-sm rounded-circle" style="width:32px;height:32px;padding:0">-</button>
+                            <span id="qtyDisplay" style="font-size:1.1rem;font-weight:700;min-width:20px;text-align:center">1</span>
+                            <button onclick="changeQty(1)" class="btn btn-outline-secondary btn-sm rounded-circle" style="width:32px;height:32px;padding:0">+</button>
+                        </div>
+                        <button id="modalAddBtn" class="btn-saffron btn px-4">
+                            <i class="fas fa-shopping-bag me-2"></i>Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentItemId = null, currentQty = 1;
+
+function showModal(id, name, price, desc, img, isVeg, cat) {
+    currentItemId = id; currentQty = 1;
+    document.getElementById('modalImg').src = img || 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600';
+    document.getElementById('modalName').textContent = name;
+    document.getElementById('modalPrice').textContent = '₹' + price;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('modalCat').textContent = cat;
+    document.getElementById('qtyDisplay').textContent = 1;
+    const vb = document.getElementById('modalVegBadge');
+    vb.textContent = isVeg ? '🟢 Veg' : '🔴 Non-Veg';
+    vb.style.background = isVeg ? 'var(--green)' : 'var(--maroon)';
+    document.getElementById('modalAddBtn').onclick = () => {
+        addToCartQty(currentItemId, name, currentQty);
+        bootstrap.Modal.getInstance(document.getElementById('itemModal')).hide();
+    };
+    new bootstrap.Modal(document.getElementById('itemModal')).show();
+}
+
+function changeQty(d) {
+    currentQty = Math.max(1, currentQty + d);
+    document.getElementById('qtyDisplay').textContent = currentQty;
+}
+
+function addToCartQty(itemId, itemName, qty) {
+    fetch('{% url "add_to_cart" %}', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({item_id: itemId, quantity: qty})
+    }).then(r=>r.json()).then(d=>{
+        if(d.success) { document.getElementById('cartCount').textContent = d.cart_count; showToast(`${itemName} x${qty} added to cart! 🛒`); }
+    });
+}
+
+// Filter & Search
+const filterBtns = document.querySelectorAll('.filter-btn');
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterItems();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', filterItems);
+
+function filterItems() {
+    const cat = document.querySelector('.filter-btn.active')?.dataset.cat || '';
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const items = document.querySelectorAll('.menu-item');
+    let visible = 0;
+    items.forEach(item => {
+        const matchCat = !cat || item.dataset.category === cat;
+        const matchSearch = !search || item.dataset.name.includes(search);
+        item.style.display = (matchCat && matchSearch) ? '' : 'none';
+        if(matchCat && matchSearch) visible++;
+    });
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+{% endblock %}

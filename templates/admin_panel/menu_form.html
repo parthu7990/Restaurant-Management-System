@@ -1,0 +1,242 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ action }} Dish{% endblock %}
+{% block page_title %}{% if action == 'Add' %}➕ Add New Dish{% else %}✏️ Edit: {{ item.name }}{% endif %}{% endblock %}
+{% block breadcrumb %}Menu → {{ action }} Item{% endblock %}
+
+{% block extra_css %}
+<style>
+.preview-box { border:2px dashed var(--border); border-radius:14px; padding:15px; text-align:center; transition:all .3s; min-height:160px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+.preview-box:hover { border-color:var(--saffron); }
+.preview-box img { width:100%; max-height:200px; object-fit:cover; border-radius:10px; }
+.preview-placeholder { color:var(--muted); font-size:.82rem; }
+.tab-source { display:none; }
+.tab-source.active { display:block; }
+.source-tab-btn { padding:8px 18px; border-radius:8px; font-size:.8rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); transition:all .2s; }
+.source-tab-btn.active { background:rgba(255,107,0,.18); border-color:var(--saffron); color:var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- FORM -->
+    <div class="col-lg-8">
+        <form method="POST" enctype="multipart/form-data" id="menuForm">
+            {% csrf_token %}
+            <div class="card-admin mb-4">
+                <div class="card-admin-header"><h6>📋 Basic Information</h6></div>
+                <div class="card-admin-body">
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="a-label">Dish Name *</label>
+                            <input type="text" name="name" class="a-input" value="{{ item.name|default:'' }}" placeholder="e.g. Paneer Butter Masala" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="a-label">Price (₹) *</label>
+                            <input type="number" name="price" class="a-input" value="{{ item.price|default:'' }}" placeholder="150" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="a-label">Category *</label>
+                            <select name="category" class="a-input" required>
+                                {% for k,n in categories %}
+                                <option value="{{ k }}" {% if item.category == k %}selected{% endif %}>{{ n }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="a-label">Type</label>
+                            <div class="d-flex gap-3 mt-1">
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:.85rem">
+                                    <input type="radio" name="is_veg" value="1" {% if item.is_veg or not item %}checked{% endif %} style="accent-color:var(--success);width:16px;height:16px">
+                                    🟢 Vegetarian
+                                </label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:.85rem">
+                                    <input type="radio" name="is_veg" value="0" {% if item and not item.is_veg %}checked{% endif %} style="accent-color:var(--danger);width:16px;height:16px">
+                                    🔴 Non-Veg
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="a-label">Description *</label>
+                            <textarea name="description" class="a-input" rows="4" placeholder="Describe the dish in detail — ingredients, taste, cooking method..." required style="resize:vertical">{{ item.description|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMAGE SECTION -->
+            <div class="card-admin mb-4">
+                <div class="card-admin-header">
+                    <h6>🖼️ Dish Image</h6>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="source-tab-btn active" onclick="switchTab('url',this)">URL Link</button>
+                        <button type="button" class="source-tab-btn" onclick="switchTab('upload',this)">Upload File</button>
+                    </div>
+                </div>
+                <div class="card-admin-body">
+                    <!-- URL Tab -->
+                    <div id="tab-url" class="tab-source active">
+                        <label class="a-label">Image URL (Unsplash, CDN, etc.)</label>
+                        <input type="url" name="image_url" id="imageUrlInput" class="a-input" value="{{ item.image_url|default:'' }}" placeholder="https://images.unsplash.com/photo-...?w=600">
+                        <small style="color:var(--muted);font-size:.72rem;display:block;margin-top:5px">
+                            💡 Tip: Use Unsplash.com — search for your dish and copy the image link. Add <code style="color:var(--gold)">?w=600</code> at the end.
+                        </small>
+                    </div>
+                    <!-- Upload Tab -->
+                    <div id="tab-upload" class="tab-source">
+                        <label class="a-label">Upload from your computer</label>
+                        <input type="file" name="image" id="imageFileInput" class="a-input" accept="image/*" style="cursor:pointer;padding:8px">
+                        {% if item and item.image %}
+                        <div class="d-flex align-items-center gap-3 mt-3" style="background:rgba(255,255,255,.03);padding:10px;border-radius:10px;border:1px solid var(--border)">
+                            <img src="{{ item.image.url }}" style="width:50px;height:50px;border-radius:8px;object-fit:cover">
+                            <div>
+                                <div style="font-size:.8rem;color:white">Current uploaded image</div>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:4px;font-size:.75rem;color:var(--danger)">
+                                    <input type="checkbox" name="remove_image" style="accent-color:var(--danger)"> Remove current image
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="card-admin mb-4">
+                <div class="card-admin-header"><h6>⚙️ Settings</h6></div>
+                <div class="card-admin-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:16px">
+                                <div style="font-size:.82rem;font-weight:600;color:white;margin-bottom:8px">✅ Availability</div>
+                                <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" name="is_available" {% if item.is_available or not item %}checked{% endif %}>
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                    <span style="font-size:.82rem;color:var(--muted)">Show on menu</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:16px">
+                                <div style="font-size:.82rem;font-weight:600;color:white;margin-bottom:8px">⭐ Featured</div>
+                                <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" name="is_featured" {% if item and item.is_featured %}checked{% endif %}>
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                    <span style="font-size:.82rem;color:var(--muted)">Show on homepage</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div style="background:rgba(255,107,0,.06);border:1px solid rgba(255,107,0,.2);border-radius:10px;padding:16px">
+                                <div style="font-size:.82rem;font-weight:600;color:var(--gold);margin-bottom:6px">💡 Quick Tips</div>
+                                <ul style="font-size:.72rem;color:var(--muted);padding-left:14px;margin:0">
+                                    <li>Featured items appear on home page</li>
+                                    <li>Disabled items hidden from menu</li>
+                                    <li>Image URL preferred over upload</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="d-flex gap-3 flex-wrap">
+                <button type="submit" class="btn-primary-a"><i class="fas fa-save"></i> Save Dish</button>
+                {% if action == 'Add' %}
+                <button type="submit" name="add_another" value="1" class="btn-sm-a btn-ok" style="padding:10px 18px;font-size:.84rem"><i class="fas fa-plus"></i> Save & Add Another</button>
+                {% endif %}
+                <a href="{% url 'admin_menu' %}" class="btn-sm-a btn-del" style="padding:10px 18px;font-size:.84rem">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div class="col-lg-4">
+        <div class="card-admin" style="position:sticky;top:80px">
+            <div class="card-admin-header"><h6>👁️ Live Preview</h6></div>
+            <div class="card-admin-body">
+                <div class="preview-box" id="imgPreviewBox">
+                    <img id="previewImg" src="{{ item.get_image|default:'' }}" style="{% if not item.get_image %}display:none{% endif %};width:100%;max-height:180px;object-fit:cover;border-radius:10px" onerror="this.style.display='none';document.getElementById('previewPlaceholder').style.display='flex'">
+                    <div id="previewPlaceholder" style="display:{% if item.get_image %}none{% else %}flex{% endif %};flex-direction:column;align-items:center;gap:8px;color:var(--muted)">
+                        <i class="fas fa-image" style="font-size:2rem"></i>
+                        <span style="font-size:.78rem">Image preview here</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;background:rgba(255,255,255,.03);border-radius:10px;padding:14px">
+                    <div style="font-size:.72rem;color:var(--saffron);font-weight:600;text-transform:uppercase;letter-spacing:1px" id="previewCat">Category</div>
+                    <div style="font-size:1rem;font-weight:700;color:white;margin:5px 0" id="previewName">Dish Name</div>
+                    <div style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:10px" id="previewDesc">Description preview...</div>
+                    <div style="font-size:1.1rem;font-weight:800;color:var(--saffron)" id="previewPrice">₹ —</div>
+                </div>
+
+                <div style="margin-top:12px;font-size:.72rem;color:var(--muted);text-align:center">
+                    <i class="fas fa-info-circle me-1"></i> This is how it appears on the menu
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tab switching (URL vs Upload)
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-source').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.source-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+}
+
+// Live preview updates
+function updatePreview() {
+    const name  = document.querySelector('input[name=name]').value || 'Dish Name';
+    const price = document.querySelector('input[name=price]').value;
+    const desc  = document.querySelector('textarea[name=description]').value || 'Description preview...';
+    const catEl = document.querySelector('select[name=category]');
+    const cat   = catEl ? catEl.options[catEl.selectedIndex]?.text : 'Category';
+    const url   = document.getElementById('imageUrlInput').value;
+
+    document.getElementById('previewName').textContent  = name;
+    document.getElementById('previewPrice').textContent = price ? '₹' + price : '₹ —';
+    document.getElementById('previewDesc').textContent  = desc.substring(0, 100) + (desc.length > 100 ? '...' : '');
+    document.getElementById('previewCat').textContent   = cat;
+
+    if (url) { setPreview(url); }
+}
+
+function setPreview(src) {
+    const img = document.getElementById('previewImg');
+    const ph  = document.getElementById('previewPlaceholder');
+    img.src = src;
+    img.style.display = 'block';
+    ph.style.display  = 'none';
+    img.onerror = () => { img.style.display='none'; ph.style.display='flex'; };
+}
+
+document.getElementById('imageUrlInput').addEventListener('input', function(){
+    setPreview(this.value);
+});
+
+document.getElementById('imageFileInput').addEventListener('change', function(){
+    if (this.files[0]) {
+        const r = new FileReader();
+        r.onload = e => setPreview(e.target.result);
+        r.readAsDataURL(this.files[0]);
+    }
+});
+
+document.querySelectorAll('input[name], textarea[name], select[name]').forEach(el => {
+    el.addEventListener('input', updatePreview);
+    el.addEventListener('change', updatePreview);
+});
+
+// Init preview if editing
+document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+{% endblock %}
