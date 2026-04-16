@@ -194,6 +194,7 @@ DATABASES = {
 - **Images**: Unsplash (real food photos)
 
 ---
-
+[Live Website Prewiew:](https://restaurant-management-system-nmfi.onrender.com/)
+[Admin Panel Link:](https://restaurant-management-system-nmfi.onrender.com/admin-dashboard/)
 ## 📞 Support
 For issues or customizations, check Django docs at https://docs.djangoproject.com
