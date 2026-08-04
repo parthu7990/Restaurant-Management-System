@@ -7,4 +7,9 @@ urlpatterns = [
     path('orders/', include('apps.orders.urls')),
     path('users/', include('apps.users.urls')),
     path('admin-dashboard/', include('apps.admin_panel.urls')),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
+
+# Serve media files only during development.
+# In production, static/media are served by WhiteNoise / CDN.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

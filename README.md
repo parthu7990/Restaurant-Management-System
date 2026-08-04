@@ -198,3 +198,66 @@ DATABASES = {
 [Admin Panel Link:](https://restaurant-management-system-nmfi.onrender.com/admin-dashboard/)
 ## 📞 Support
 For issues or customizations, check Django docs at https://docs.djangoproject.com
+
+
+---
+
+## 🚀 Deploy to Vercel (Production)
+
+This project is fully configured for deployment on **Vercel** using a serverless Django WSGI function.
+
+### 1. Push to GitHub
+Make sure your code is pushed to your GitHub repository:
+```bash
+git add .
+git commit -m "Production-ready for Vercel"
+git push origin main
+```
+
+### 2. Create a PostgreSQL database
+Vercel's filesystem is ephemeral, so **SQLite will not work** in production. Create a free Postgres database using one of:
+- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres)
+- [Neon](https://neon.tech)
+- [Supabase](https://supabase.com)
+
+Copy the connection string (e.g. `postgresql://user:pass@host:5432/db`).
+
+### 3. Import project on Vercel
+1. Go to https://vercel.com/new
+2. Import your **Restaurant-Management-System** GitHub repo
+3. Framework preset: **Other**
+4. Build/Output settings (leave defaults unless customized):
+   - Build Command: `pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput`
+   - Output Directory: (empty)
+
+### 4. Add Environment Variables
+In **Project → Settings → Environment Variables**, add:
+
+| Variable | Value |
+|----------|-------|
+| `SECRET_KEY` | A long random string |
+| `DJANGO_DEBUG` | `False` |
+| `ALLOWED_HOSTS` | `your-app.vercel.app,www.your-app.vercel.app,.vercel.app` |
+| `CSRF_TRUSTED_ORIGINS` | `https://your-app.vercel.app,https://www.your-app.vercel.app` |
+| `DATABASE_URL` | Your Postgres connection string |
+| `RAZORPAY_KEY_ID` | Your Razorpay key ID |
+| `RAZORPAY_KEY_SECRET` | Your Razorpay secret |
+
+### 5. Deploy
+Click **Deploy**. Vercel automatically runs migrations and collects static files on each build.
+
+### 6. Create the admin user
+After the first deploy, create a superuser/admin in the database (run locally first, or via a one-off script):
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+```
+Then log in at `/admin-dashboard/login/`.
+
+> **Note:** Setting `DJANGO_DEBUG=True` and leaving `ALLOWED_HOSTS` unset will default to the Vercel preview domain so preview deployments work. Use `SECRET_KEY` from env in production.
+
+### Files included for Vercel
+- `vercel.json` — routes `/` to the WSGI serverless function and `/static/*` to static files.
+- `build_files.sh` — convenience build script (optional; you can use the inline build command instead).
+- `requirements.txt` — clean UTF-8 with production dependencies.
+- `.gitignore` — excludes secrets, DB, caches, and venv.
