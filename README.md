@@ -206,58 +206,105 @@ For issues or customizations, check Django docs at https://docs.djangoproject.co
 
 This project is fully configured for deployment on **Vercel** using a serverless Django WSGI function.
 
-### 1. Push to GitHub
-Make sure your code is pushed to your GitHub repository:
+### Step 1 — Push your code to GitHub
+The deployment files are already in the repo. Make sure everything is committed and pushed:
 ```bash
 git add .
 git commit -m "Production-ready for Vercel"
 git push origin main
 ```
+Your repo: `https://github.com/parthu7990/Restaurant-Management-System`
 
-### 2. Create a PostgreSQL database
-Vercel's filesystem is ephemeral, so **SQLite will not work** in production. Create a free Postgres database using one of:
-- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres)
-- [Neon](https://neon.tech)
-- [Supabase](https://supabase.com)
+### Step 2 — Create a PostgreSQL database
+Vercel's filesystem is ephemeral (read-only & temporary), so **SQLite will NOT work** in production. You need a managed PostgreSQL database. Free options:
 
-Copy the connection string (e.g. `postgresql://user:pass@host:5432/db`).
+| Provider | Where | How to get the URL |
+|----------|-------|--------------------|
+| **Vercel Postgres** | https://vercel.com/docs/storage/vercel-postgres | Create a Postgres store in Vercel dashboard → copy `DATABASE_URL` |
+| **Neon** | https://neon.tech | Free tier → Projects → Connection string → copy the **pooled** URL |
+| **Supabase** | https://supabase.com | Create project → Project Settings → Database → Connection string |
 
-### 3. Import project on Vercel
-1. Go to https://vercel.com/new
-2. Import your **Restaurant-Management-System** GitHub repo
-3. Framework preset: **Other**
-4. Build/Output settings (leave defaults unless customized):
-   - Build Command: `pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput`
-   - Output Directory: (empty)
+Copy the connection string. It looks like:
+```
+postgresql://user:password@host:5432/dbname
+```
 
-### 4. Add Environment Variables
-In **Project → Settings → Environment Variables**, add:
+### Step 3 — Import the project into Vercel
+1. Go to **https://vercel.com/new**
+2. Click **Import** next to your **Restaurant-Management-System** GitHub repo.
+3. If you haven't connected GitHub, connect your account and give Vercel repo access.
+4. **Framework Preset:** choose **Other** (not Django — Vercel will use the `vercel.json` config).
+5. Vercel will auto-detect the build from `vercel.json`. Leave these at defaults:
+   - **Build Command:** (empty / auto)
+   - **Output Directory:** (empty)
+   - **Install Command:** (empty / auto)
+
+### Step 4 — Add Environment Variables
+Before deploying, add these in **Project → Settings → Environment Variables** (apply to *Production* and *Preview*):
 
 | Variable | Value |
 |----------|-------|
-| `SECRET_KEY` | A long random string |
+| `SECRET_KEY` | A long random string (e.g. `django-insecure-` + 50 random chars) |
 | `DJANGO_DEBUG` | `False` |
-| `ALLOWED_HOSTS` | `your-app.vercel.app,www.your-app.vercel.app,.vercel.app` |
-| `CSRF_TRUSTED_ORIGINS` | `https://your-app.vercel.app,https://www.your-app.vercel.app` |
+| `ALLOWED_HOSTS` | `restaurant-management-system.vercel.app,.vercel.app` |
+| `CSRF_TRUSTED_ORIGINS` | `https://restaurant-management-system.vercel.app` |
 | `DATABASE_URL` | Your Postgres connection string |
 | `RAZORPAY_KEY_ID` | Your Razorpay key ID |
 | `RAZORPAY_KEY_SECRET` | Your Razorpay secret |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` *(optional)* |
+| `EMAIL_HOST_USER` | Your SMTP email *(optional)* |
+| `EMAIL_HOST_PASSWORD` | Your SMTP app password *(optional)* |
 
-### 5. Deploy
-Click **Deploy**. Vercel automatically runs migrations and collects static files on each build.
+> Replace `restaurant-management-system` with your actual Vercel project name.
 
-### 6. Create the admin user
-After the first deploy, create a superuser/admin in the database (run locally first, or via a one-off script):
+### Step 5 — Deploy your app
+1. Click **Deploy**.
+2. Vercel builds the project (installs `requirements.txt`, runs `migrate`, runs `collectstatic`).
+3. On the first request, the `wsgi.py` cold-start hook automatically applies any remaining migrations.
+4. Once deployed, you'll get a URL like `https://restaurant-management-system-xxxx.vercel.app`.
+
+### Step 6 — Create the admin user & seed data
+The database is empty after deploy. You need to create the admin user. Two options:
+
+**Option A — Run seed locally (recommended for initial data):**
+```bash
+# temporarily point to your production DB
+python scripts/seed.py      # creates 30 menu items + admin/admin123
+```
+
+**Option B — Create via production shell (use Vercel CLI):**
+```bash
+npm i -g vercel
+vercel env pull
+vercel dev
+```
+Then in a terminal with the same env:
 ```bash
 python manage.py migrate
 python manage.py createsuperuser
 ```
-Then log in at `/admin-dashboard/login/`.
 
-> **Note:** Setting `DJANGO_DEBUG=True` and leaving `ALLOWED_HOSTS` unset will default to the Vercel preview domain so preview deployments work. Use `SECRET_KEY` from env in production.
+**Option C — Simplest:** In the Vercel dashboard, open the **"Functions"** log and run a one-off. Or, temporarily set `DJANGO_DEBUG=True`, deploy, visit `/admin-dashboard/`, and use the built-in setup.
 
-### Files included for Vercel
-- `vercel.json` — routes `/` to the WSGI serverless function and `/static/*` to static files.
+Then log in at: `https://your-app.vercel.app/admin-dashboard/login/`
+
+### Step 7 — Set up a custom domain (optional)
+1. In **Project → Settings → Domains**, add your domain.
+2. Follow Vercel's DNS instructions (add a `CNAME` / `A` record).
+3. Update `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` env vars to include your domain.
+4. Redeploy.
+
+### Step 8 — Create a Production superuser (built-in Django admin)
+If you want Django's built-in `/admin/` route, add `django.contrib.admin` to `INSTALLED_APPS` and create a superuser. The custom admin panel is available at `/admin-dashboard/`.
+
+### ✅ Files configured for Vercel
+- `vercel.json` — routes `/static/*` to static files and everything else to the WSGI serverless function.
 - `build_files.sh` — convenience build script (optional; you can use the inline build command instead).
-- `requirements.txt` — clean UTF-8 with production dependencies.
+- `requirements.txt` — clean UTF-8 with production dependencies (`psycopg`, `whitenoise`, `dj-database-url`).
+- `gwalia_sweets/wsgi.py` — cold-start migration hook so DB schema is always up to date.
 - `.gitignore` — excludes secrets, DB, caches, and venv.
+
+### ⚠️ Important notes
+- **Media uploads won't persist** on Vercel (serverless filesystem is ephemeral). The menu currently uses URL-based images (Unsplash), which works fine. For persistent uploads later, use cloud storage (Cloudinary, Supabase Storage, or Backblaze B2).
+- **Sessions** use the database backend, so they work across serverless functions.
+- **Razorpay** webhooks/callbacks must point to `https://your-app.vercel.app/orders/payment-success/`.
