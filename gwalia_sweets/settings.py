@@ -19,7 +19,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ─────────────────────────────────────────────────────────────────────────────
 # SECURITY — read from environment
 # ─────────────────────────────────────────────────────────────────────────────
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-gwalia-sweets-dev-only')
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY', 'django-insecure-gwalia-sweets-dev-only')
 
 # DEBUG is enabled ONLY when explicitly set to TRUE in the environment.
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
@@ -89,10 +90,10 @@ WSGI_APPLICATION = 'gwalia_sweets.wsgi.application'
 # ─────────────────────────────────────────────────────────────────────────────
 if DATABASE_URL:
     DATABASES = {
-        'default': dj_database_url.config(
+        "default": dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
+            conn_max_age=0,
+            ssl_require=True,
         )
     }
 else:
@@ -158,8 +159,10 @@ EMAIL_HOST = os.environ.get('EMAIL_HOST', 'nhtstark@gmail.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'nhtstark@gmail.com')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@gwaliasweets.in')
+EMAIL_USE_TLS = os.environ.get(
+    'EMAIL_USE_TLS', 'True').lower() in ('true', '1')
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', 'noreply@gwaliasweets.in')
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
@@ -168,7 +171,8 @@ SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 # ─────────────────────────────────────────────────────────────────────────────
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1')
+    SECURE_SSL_REDIRECT = os.environ.get(
+        'SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
