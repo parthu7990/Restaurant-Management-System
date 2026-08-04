@@ -9,6 +9,9 @@ from pathlib import Path
 DATABASE_URL = os.environ.get('DATABASE_URL', '')
 if DATABASE_URL:
     import dj_database_url
+    # Ensure Django's PostgreSQL backend is explicitly registered (psycopg3).
+    # Only imported when PostgreSQL is configured, so local SQLite dev is unaffected.
+    import django.db.backends.postgresql  # noqa: F401
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent

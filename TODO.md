@@ -14,4 +14,4 @@
 - [x] 10. Update `README.md` with Vercel deployment guide
 - [x] 11. Add serverless cold-start migration hook to `wsgi.py`
 - [x] 12. Run Django checks (`python manage.py check`) — PASSED
-- [ ] 13. Commit & push to GitHub (`parthu7990/Restaurant-Management-System`)
+- [x] 13. Commit & push to GitHub (`parthu7990/Restaurant-Management-System`) — DONE
